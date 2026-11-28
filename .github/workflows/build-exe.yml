@@ -1,4 +1,4 @@
-name: Construir Cotizaire.exe
+name: Construir SoftwareCotizaciones.exe
 
 on:
   push:
@@ -37,16 +37,16 @@ jobs:
       - name: Verificar el .exe
         shell: pwsh
         run: |
-          $exe = Get-Item dist_exe/Cotizaire.exe
+          $exe = Get-Item dist_exe/SoftwareCotizaciones.exe
           "{0:N1} MB" -f ($exe.Length / 1MB)
           Copy-Item empaquetado/LEEME_PROGRAMA.txt dist_exe/LEEME_PROGRAMA.txt
 
       - name: Guardar como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Cotizaire-exe
+          name: SoftwareCotizaciones-exe
           path: |
-            dist_exe/Cotizaire.exe
+            dist_exe/SoftwareCotizaciones.exe
             dist_exe/LEEME_PROGRAMA.txt
 
       - name: Publicar en Releases
@@ -56,12 +56,12 @@ jobs:
         run: |
           $version = (Select-String -Path app/config.py -Pattern 'app_version: str = "([^"]+)"').Matches[0].Groups[1].Value
           $tag = "v$version"
-          $notes = "Cotizaire $version para Windows 10/11. Descargue Cotizaire.exe y ábralo con doble clic. Los datos se guardan en %LOCALAPPDATA%\Cotizaire. Compilación $env:GITHUB_RUN_NUMBER ($env:GITHUB_SHA)."
+          $notes = "Software Cotizaciones $version para Windows 10/11. Descargue SoftwareCotizaciones.exe y ábralo con doble clic. Las cotizaciones en PDF quedan en Documentos\Software Cotizaciones. Compilación $env:GITHUB_RUN_NUMBER ($env:GITHUB_SHA)."
           gh release view $tag 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag dist_exe/Cotizaire.exe dist_exe/LEEME_PROGRAMA.txt --clobber
+            gh release upload $tag dist_exe/SoftwareCotizaciones.exe dist_exe/LEEME_PROGRAMA.txt --clobber
             gh release edit $tag --notes "$notes" --latest
           } else {
-            gh release create $tag dist_exe/Cotizaire.exe dist_exe/LEEME_PROGRAMA.txt --title "Cotizaire $version" --notes "$notes" --latest
+            gh release create $tag dist_exe/SoftwareCotizaciones.exe dist_exe/LEEME_PROGRAMA.txt --title "Software Cotizaciones $version" --notes "$notes" --latest
           }
           exit 0

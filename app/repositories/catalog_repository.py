@@ -1,4 +1,5 @@
 from app.database import connection
+from app import catalog_rules as rules
 
 SCHEMAS = {
     "clientes": {
@@ -68,7 +69,7 @@ def create_client(data):
             """INSERT INTO clients(name,document,email,phone,address,client_type,data_consent,consent_date,consent_channel)
             VALUES(?,?,?,?,?,?,?,?,?)""",
             (data["name"], data.get("document",""), data.get("email",""), data.get("phone",""),
-             data.get("address",""), data.get("client_type","Persona natural"),
+             data.get("address",""), rules.client_type(data.get("client_type")),
              1 if data.get("data_consent") else 0, data.get("consent_date",""), data.get("consent_channel","")))
         return cur.lastrowid
 
@@ -189,7 +190,7 @@ def import_records(kind, records, mode="actualizar"):
                     doc = d.get("document", "")
                     found = con.execute("SELECT id FROM clients WHERE document=? AND document<>''", (doc,)).fetchone() if doc else None
                     consent = 1 if d.get("data_consent", "").strip().lower() in ("1", "si", "sí", "s", "true", "x", "yes") else 0
-                    vals = (d["name"], d.get("client_type") or "Persona natural", doc, d.get("phone",""), d.get("email",""), d.get("address",""),
+                    vals = (d["name"], rules.client_type(d.get("client_type")), doc, d.get("phone",""), d.get("email",""), d.get("address",""),
                             consent, d.get("consent_date","") if consent else "", d.get("consent_channel","") if consent else "")
                     if found and mode == "actualizar":
                         con.execute("""UPDATE clients SET name=?,client_type=?,document=?,phone=?,email=?,address=?,
@@ -212,7 +213,7 @@ def import_records(kind, records, mode="actualizar"):
                         if nums[key] < 0:
                             raise ValueError(f"'{key}' no puede ser negativo.")
                     vals = (d["code"],d["name"],d.get("category") or "Producto",d.get("brand",""),d.get("model",""),
-                            d.get("reference",""),d.get("capacity",""),d.get("unit") or "unidad",
+                            d.get("reference",""),d.get("capacity",""),rules.product_unit(d.get("unit")),
                             nums["cost"],nums["price"],nums["stock"],nums["min_stock"])
                     found = con.execute("SELECT id FROM products WHERE code=?", (d["code"],)).fetchone()
                     if found and mode == "actualizar":
@@ -230,7 +231,7 @@ def import_records(kind, records, mode="actualizar"):
                         raise ValueError("'price' no es numérico.")
                     if price < 0:
                         raise ValueError("'price' no puede ser negativo.")
-                    vals = (d["code"],d["name"],d.get("description",""),d.get("unit") or "servicio",price)
+                    vals = (d["code"],d["name"],d.get("description",""),rules.service_unit(d.get("unit")),price)
                     found = con.execute("SELECT id FROM services WHERE code=?", (d["code"],)).fetchone()
                     if found and mode == "actualizar":
                         con.execute("UPDATE services SET name=?,description=?,unit=?,price=?,active=1 WHERE id=?", (*vals[1:], found["id"]))

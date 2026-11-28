@@ -1,11 +1,10 @@
-{% extends "base.html" %}{% block title %}Servicios · Cotizaire{% endblock %}{% block heading %}Catálogo de servicios{% endblock %}
+{% extends "base.html" %}{% from "_unidades.html" import unit_select %}{% block title %}Servicios · Software Cotizaciones{% endblock %}{% block heading %}Catálogo de servicios{% endblock %}
 {% block content %}
 <div class="section-head"><div><h2>Servicios y tarifas</h2><p>Actividades técnicas que se pueden incluir en una cotización.</p></div></div>
 <div class="panel form-panel"><h3>Registrar servicio</h3><form method="post" class="form-grid">
 <label>Código<input name="code" inputmode="numeric" pattern="[0-9]{1,6}" placeholder="Automático (0001)"></label><label>Nombre del servicio *<input required name="name" placeholder="Mantenimiento de aire acondicionado"></label>
-<label>Unidad de cobro<input name="unit" list="unidades-servicio" maxlength="30" value="servicio"></label><label>Tarifa base (COP)<input type="number" name="price" min="0" step="0.01" value="0"></label>
+<label>Unidad de cobro{{ unit_select("servicio", "tiempo") }}</label><label>Tarifa base (COP)<input type="number" name="price" min="0" step="0.01" value="0"></label>
 <label class="span-2">Descripción<textarea name="description" rows="2" placeholder="Alcance del servicio, condiciones o exclusiones"></textarea></label>
 <div class="form-actions"><button class="btn" type="submit">Guardar servicio</button></div></form></div>
 {% if request.query_params.get('editado') %}<div class="alert success" role="status">Cambios guardados.</div>{% endif %}{% if request.query_params.get('quitado') %}<div class="alert success" role="status">Se quitó del catálogo. Las cotizaciones ya hechas no cambiaron.</div>{% endif %}<div class="panel table-wrap"><table id="tabla-servicios" class="catalog-table"><thead><tr><th>Código</th><th>Servicio</th><th>Descripción</th><th>Unidad</th><th class="right">Tarifa base</th><th></th></tr></thead><tbody>{% for r in rows %}<tr id="fila-{{ r.id }}"{% if request.query_params.get("editado")==r.id|string %} class="row-flash"{% endif %}><td>{{ r.code }}</td><td><strong>{{ r.name }}</strong></td><td>{{ r.description or "—" }}</td><td>{{ r.unit }}</td><td class="right">{{ "${:,.0f}".format(r.price).replace(",", ".") }}</td><td><a class="btn btn-secondary btn-edit" href="/servicios/{{ r.id }}/editar" aria-label="Editar {{ r.name }}">✎ Editar</a></td></tr>{% else %}<tr><td colspan="6" class="empty">No hay servicios registrados.</td></tr>{% endfor %}</tbody></table></div>
-{% include "_unidades.html" %}
 {% endblock %}

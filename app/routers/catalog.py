@@ -17,7 +17,7 @@ def clients_page(request: Request):
 
 @router.post("/clientes")
 def add_client(name: str=Form(...), document: str=Form(""), email: str=Form(""), phone: str=Form(""), address: str=Form(""),
-        client_type: str=Form("Persona natural"), data_consent: str=Form(""), consent_channel: str=Form("")):
+        client_type: str=Form("Natural"), data_consent: str=Form(""), consent_channel: str=Form("")):
     from datetime import date
     consent = data_consent == "1"
     try:
@@ -60,9 +60,9 @@ def services_page(request: Request):
     return templates.TemplateResponse(request=request, name="services.html", context={"request":request,"rows":rows,"active":"services"})
 
 @router.post("/servicios")
-def add_service(code: str=Form(""), name: str=Form(...), description: str=Form(""), unit: str=Form("servicio"), price: float=Form(0)):
+def add_service(code: str=Form(""), name: str=Form(...), description: str=Form(""), unit: str=Form("tiempo"), price: float=Form(0)):
     try:
-        catalog_service.create_service({"code":code.strip(),"name":name.strip(),"description":description.strip(),"unit":(unit or "servicio").strip(),"price":price})
+        catalog_service.create_service({"code":code.strip(),"name":name.strip(),"description":description.strip(),"unit":(unit or "tiempo").strip(),"price":price})
     except catalog_service.DuplicateRecordError:
         return RedirectResponse("/servicios?error=duplicado", status_code=303)
     except ValueError:
@@ -108,10 +108,10 @@ def edit_service_page(request: Request, service_id: int):
         "request": request, "kind": "servicio", "row": row, "active": "services"})
 
 @router.post("/servicios/{service_id}/editar")
-def edit_service(service_id: int, code: str=Form(""), name: str=Form(...), description: str=Form(""), unit: str=Form("servicio"), price: float=Form(0)):
+def edit_service(service_id: int, code: str=Form(""), name: str=Form(...), description: str=Form(""), unit: str=Form("tiempo"), price: float=Form(0)):
     try:
         catalog_service.update_service(service_id, {"code":code.strip(),"name":name.strip(),"description":description.strip(),
-                                                    "unit":(unit or "servicio").strip(),"price":price})
+                                                    "unit":(unit or "tiempo").strip(),"price":price})
     except catalog_service.DuplicateRecordError:
         return RedirectResponse(f"/servicios/{service_id}/editar?error=duplicado", status_code=303)
     except ValueError:

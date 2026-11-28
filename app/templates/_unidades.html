@@ -1,2 +1,5 @@
-<datalist id="unidades-producto"><option value="unidad"><option value="metro"><option value="rollo"><option value="caja"><option value="bolsa"><option value="par"><option value="juego"><option value="litro"><option value="galón"><option value="kg"><option value="libra"></datalist>
-<datalist id="unidades-servicio"><option value="servicio"><option value="unidad"><option value="visita"><option value="hora"><option value="día"><option value="metro"><option value="punto"><option value="global"><option value="proyecto"></datalist>
+{# Unidades permitidas (2.4). Si un registro antiguo tiene otra, se muestra para no perderla. #}
+{% macro unit_select(kind, current="") %}
+{% set units = ["unidad","metro","rollo","kg","litros"] if kind == "producto" else ["tiempo","día","hora"] %}
+<select name="unit">{% for u in units %}<option value="{{ u }}" {% if current == u %}selected{% endif %}>{{ u }}</option>{% endfor %}{% if current and current not in units %}<option value="{{ current }}" selected>{{ current }} (anterior)</option>{% endif %}</select>
+{% endmacro %}

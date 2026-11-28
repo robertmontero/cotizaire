@@ -1,9 +1,9 @@
-{% extends "base.html" %}{% block title %}Clientes · Cotizaire{% endblock %}{% block heading %}Clientes{% endblock %}
+{% extends "base.html" %}{% block title %}Clientes · Software Cotizaciones{% endblock %}{% block heading %}Clientes{% endblock %}
 {% block content %}
 <div class="section-head"><div><h2>Directorio de clientes</h2><p>Personas, hoteles, industrias y empresas. Registra la autorización de tratamiento de datos de cada persona natural (Ley 1581 de 2012; Decreto 1377 de 2013, arts. 5 y 7).</p></div></div>
 <div class="panel form-panel"><h3>Registrar cliente</h3><form method="post" class="form-grid">
 <label>Nombre o razón social *<input required name="name" placeholder="Ej. Hotel Costa Azul"></label>
-<label>Tipo<select name="client_type"><option>Persona natural</option><option>Empresa</option><option>Hotel</option><option>Industria</option><option>Propiedad horizontal</option><option>Institución</option></select></label>
+<label>Tipo de persona<select name="client_type"><option value="Natural">Natural (cédula)</option><option value="Jurídica">Jurídica (empresa, NIT)</option></select></label>
 <label>NIT / identificación<input name="document" placeholder="Identificación tributaria"></label><label>Teléfono<input name="phone"></label>
 <label>Correo electrónico<input type="email" name="email"></label><label>Dirección<input name="address"></label>
 <label class="consent-box"><input type="checkbox" name="data_consent" value="1"><span>El cliente <strong>autorizó</strong> a {{ company_name }} a tratar sus datos para elaborar cotizaciones, prestar el servicio, facturar y hacer seguimiento posventa, conforme a la Ley 1581 de 2012. Puede conocer, actualizar, rectificar o suprimir sus datos escribiendo a {{ company_email }}.</span></label>

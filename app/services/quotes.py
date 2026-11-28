@@ -22,10 +22,10 @@ def prepare_items(items, default_tax, tax_mode="iva"):
     prepared = []
     subtotal = taxes = 0.0
     for item in items:
-        qty = float(item["quantity"])
+        qty = float(round(float(item["quantity"])))   # 2.4: la cantidad es un número entero
         price = float(item["unit_price"])
-        if qty <= 0 or price < 0:
-            raise ValueError("Las cantidades deben ser mayores a cero y los precios no pueden ser negativos.")
+        if qty < 1 or price < 0:
+            raise ValueError("Las cantidades deben ser enteros mayores a cero y los precios no pueden ser negativos.")
         disc = float(item.get("discount", 0))
         # En modo AIU el IVA no se liquida por línea sino sobre la utilidad (Decreto 1625 de 2016, art. 1.3.1.7.9).
         rate = 0.0 if tax_mode == "aiu" else float(item.get("tax_rate", default_tax))

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_pdf_options.html" import pdf_options_panel %}
-{% block title %}Nueva cotización · Cotizaire{% endblock %}{% block heading %}{% if mode=="edit" %}Editar cotización{% elif mode=="duplicate" %}Duplicar cotización{% else %}Nueva cotización{% endif %}{% endblock %}
+{% block title %}Nueva cotización · Software Cotizaciones{% endblock %}{% block heading %}{% if mode=="edit" %}Editar cotización{% elif mode=="duplicate" %}Duplicar cotización{% else %}Nueva cotización{% endif %}{% endblock %}
 {% block content %}
 <div class="section-head"><div><h2>{% if mode=="edit" %}Editar cotización{% elif mode=="duplicate" %}Duplicar cotización{% else %}Nueva cotización{% endif %}</h2><p>Llena los pasos en orden. Todo se puede cambiar antes de guardar.</p></div><a class="btn btn-secondary" href="/cotizaciones">Cancelar</a></div>
 <form method="post" action="{% if mode=='edit' %}/cotizaciones/{{ quote.id }}/editar{% elif mode=='duplicate' %}/cotizaciones/{{ quote.id }}/duplicar{% else %}/cotizaciones/nueva{% endif %}" id="quoteForm">
@@ -23,7 +23,7 @@
   <button type="button" class="btn btn-secondary" id="addFree">+ Concepto libre</button>
 </div>
 <p class="inline-error" id="itemsError" role="alert" hidden></p>
-<div class="table-wrap"><table id="itemsTable" class="items-table"><thead><tr><th aria-label="Orden"></th><th>Tipo</th><th>Cód.</th><th>Descripción</th><th>Cant.</th><th>Unidad</th><th>Precio</th><th>IVA %</th><th>Total</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="table-wrap"><table id="itemsTable" class="items-table"><thead><tr><th aria-label="Orden"></th><th>Tipo</th><th>Cód.</th><th>Descripción</th><th>Unidad</th><th>Cant.</th><th>Precio</th><th>IVA %</th><th>Total</th><th></th></tr></thead><tbody></tbody></table></div>
 <div class="quote-summary"><div><span>Subtotal</span><strong id="subtotal">$0</strong></div><div><span>Descuento</span><strong id="discountValue">$0</strong></div><div class="aiu-field"><span>A + I + U</span><strong id="aiuValue">$0</strong></div><div><span>IVA</span><strong id="taxes">$0</strong></div><div class="grand"><span>Total</span><strong id="total">$0</strong></div></div>
 <input type="hidden" name="items_json" id="itemsJson">
 </div>
@@ -59,7 +59,10 @@ const search = document.getElementById('catalogSearch');
 const tbody = document.querySelector('#itemsTable tbody');
 const taxMode = document.getElementById('taxMode');
 const errorBox = document.getElementById('itemsError');
+const UNITS = {Producto: ['unidad','metro','rollo','kg','litros'], Servicio: ['tiempo','día','hora']};
+const fixUnit = (type, unit) => (UNITS[type] || UNITS.Producto).includes(unit) ? unit : null;
 let items = {{ initial_items|tojson }};
+items.forEach(x => { x.quantity = Math.max(1, Math.round(Number(x.quantity) || 1)); });
 const money = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const defaultTax = () => Number(document.querySelector('[name=tax_rate]').value) || 0;
@@ -88,15 +91,20 @@ document.getElementById('addItem').addEventListener('click', () => {
   const source = (type === 'Servicio' ? services : products).find(x => x.id === id);
   if (!source) return;
   const description = type === 'Servicio' ? source.name : [source.name, source.brand, source.model, source.capacity].filter(Boolean).join(' · ');
-  items.push({item_type:type,item_id:id,code:source.code,description,quantity:1,unit:source.unit||'unidad',unit_price:Number(source.price)||0,discount:0,tax_rate:defaultTax()});
+  items.push({item_type:type,item_id:id,code:source.code,description,quantity:1,unit:fixUnit(type, source.unit) || UNITS[type][0],unit_price:Number(source.price)||0,discount:0,tax_rate:defaultTax()});
   search.value = ''; catalogRows(); renderRows(); hideError();
 });
 document.getElementById('addFree').addEventListener('click', () => {
-  items.push({item_type:itemType.value,item_id:null,code:'',description:'',quantity:1,unit:'unidad',unit_price:0,discount:0,tax_rate:defaultTax()});
+  items.push({item_type:itemType.value,item_id:null,code:'',description:'',quantity:1,unit:UNITS[itemType.value][0],unit_price:0,discount:0,tax_rate:defaultTax()});
   renderRows(); hideError();
   const last = tbody.querySelectorAll('.desc-input'); last[last.length-1].focus();
 });
 
+function unitOptions(x){
+  const list = UNITS[x.item_type] || UNITS.Producto;
+  const extra = list.includes(x.unit) ? '' : `<option selected>${esc(x.unit)}</option>`;
+  return extra + list.map(u => `<option ${u === x.unit ? 'selected' : ''}>${u}</option>`).join('');
+}
 function lineTotal(x){ return x.quantity * x.unit_price * (1 + (isAiu() ? 0 : x.tax_rate) / 100); }
 
 function renderRows(){
@@ -111,8 +119,8 @@ function renderRows(){
       <td><select class="cell-input type" aria-label="Tipo"><option ${x.item_type==='Producto'?'selected':''}>Producto</option><option ${x.item_type==='Servicio'?'selected':''}>Servicio</option></select></td>
       <td class="code-cell">${esc(x.code) || '<span class="muted">libre</span>'}</td>
       <td><textarea class="cell-input desc-input" rows="3" aria-label="Descripción" placeholder="Escribe la descripción"></textarea></td>
-      <td><input class="cell-input qty" type="number" min="0.01" step="0.01" value="${Number(x.quantity)}" aria-label="Cantidad"></td>
-      <td><input class="cell-input unit" type="text" maxlength="30" value="${esc(x.unit)}" aria-label="Unidad"></td>
+      <td><select class="cell-input unit" aria-label="Unidad">${unitOptions(x)}</select></td>
+      <td><input class="cell-input qty" type="number" min="1" step="1" inputmode="numeric" value="${Number(x.quantity)}" aria-label="Cantidad"></td>
       <td><input class="cell-input price" type="number" min="0" step="1" value="${Number(x.unit_price)}" aria-label="Precio unitario"></td>
       <td><input class="cell-input tax" type="number" min="0" max="100" step="0.01" value="${Number(x.tax_rate)}" aria-label="IVA porcentaje" ${isAiu()?'disabled':''}></td>
       <td class="line-total">${money(lineTotal(x))}</td>
@@ -128,8 +136,7 @@ tbody.addEventListener('input', e => {
   const tr = e.target.closest('tr'); if (!tr || tr.dataset.i === undefined) return;
   const row = items[Number(tr.dataset.i)]; const t = e.target;
   if (t.classList.contains('desc-input')) row.description = t.value;
-  if (t.classList.contains('unit')) row.unit = t.value;
-  if (t.classList.contains('qty')) row.quantity = Math.max(0.01, Number(t.value) || 0.01);
+  if (t.classList.contains('qty')) row.quantity = Math.max(1, Math.round(Number(t.value) || 1));
   if (t.classList.contains('price')) row.unit_price = Math.max(0, Number(t.value) || 0);
   if (t.classList.contains('tax')) row.tax_rate = Math.max(0, Math.min(100, Number(t.value) || 0));
   tr.querySelector('.line-total').textContent = money(lineTotal(row));
@@ -137,7 +144,10 @@ tbody.addEventListener('input', e => {
 });
 tbody.addEventListener('change', e => {
   const tr = e.target.closest('tr'); if (!tr || tr.dataset.i === undefined) return;
-  if (e.target.classList.contains('type')) { items[Number(tr.dataset.i)].item_type = e.target.value; updateTotals(); }
+  const row = items[Number(tr.dataset.i)];
+  if (e.target.classList.contains('type')) { row.item_type = e.target.value; row.unit = fixUnit(row.item_type, row.unit) || UNITS[row.item_type][0]; tr.querySelector('.unit').innerHTML = unitOptions(row); updateTotals(); }
+  if (e.target.classList.contains('unit')) { row.unit = e.target.value; updateTotals(); }
+  if (e.target.classList.contains('qty')) { e.target.value = row.quantity; }
 });
 tbody.addEventListener('click', e => {
   const tr = e.target.closest('tr'); if (!tr || tr.dataset.i === undefined) return;

@@ -5,7 +5,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 STAGING = DIST / "Cotizaire"
-ZIP_PATH = DIST / "Cotizaire_v2_3_0.zip"
+ZIP_PATH = DIST / "Cotizaire_v2_4_0.zip"
 EXCLUDE_DIRS = {
     ".venv", ".venv-exe", "build_exe", "dist_exe", "Cotizaire_programa", "__pycache__", ".git", "instance", "backups", "logs",
     "dist", ".pytest_cache", ".mypy_cache", ".ruff_cache", "node_modules", ".idea", ".vscode"

@@ -19,12 +19,12 @@ import time
 import urllib.request
 import webbrowser
 
-TITLE = "Cotizaire · Construaire del Caribe S.A.S."
+TITLE = "Software Cotizaciones · Construaire del Caribe S.A.S."
 HOST = "127.0.0.1"
 PREFERRED_PORT = 8765
 
 
-def _message(text: str, title: str = "Cotizaire") -> None:
+def _message(text: str, title: str = "Software Cotizaciones") -> None:
     """Mensaje nativo de Windows (sin consola)."""
     try:
         import ctypes
@@ -81,14 +81,14 @@ def _fallback_window(url: str, stop) -> None:
     try:
         import tkinter as tk
         root = tk.Tk()
-        root.title("Cotizaire")
+        root.title("Software Cotizaciones")
         root.resizable(False, False)
-        tk.Label(root, text="Cotizaire está abierto en su navegador.", padx=24, pady=14,
+        tk.Label(root, text="Software Cotizaciones está abierto en su navegador.", padx=24, pady=14,
                  font=("Segoe UI", 11)).pack()
         row = tk.Frame(root, padx=16, pady=12)
         row.pack()
         tk.Button(row, text="Abrir de nuevo", width=16, command=lambda: webbrowser.open(url)).pack(side="left", padx=6)
-        tk.Button(row, text="Cerrar Cotizaire", width=16,
+        tk.Button(row, text="Cerrar Software Cotizaciones", width=26,
                   command=lambda: (stop(), root.destroy())).pack(side="left", padx=6)
         root.protocol("WM_DELETE_WINDOW", lambda: (stop(), root.destroy()))
         root.mainloop()
@@ -110,7 +110,7 @@ def main() -> int:
     # Una sola instancia: si ya hay un Cotizaire abierto, avisar.
     for port in range(PREFERRED_PORT, PREFERRED_PORT + 20):
         if _health(port, 0.4):
-            _message("Cotizaire ya está abierto en este equipo.\nBúsquelo en la barra de tareas.")
+            _message("Software Cotizaciones ya está abierto en este equipo.\nBúsquelo en la barra de tareas.")
             return 0
 
     port = _choose_port()
@@ -129,7 +129,7 @@ def main() -> int:
         time.sleep(0.25)
     if not _health(port):
         log.error("El servidor no respondió en el puerto %s", port)
-        _message("Cotizaire no pudo iniciar.\nRevise el registro en:\n" + str(LOG_DIR), "Cotizaire - error")
+        _message("Software Cotizaciones no pudo iniciar.\nRevise el registro en:\n" + str(LOG_DIR), "Software Cotizaciones - error")
         return 1
     log.info("Servidor listo en %s; datos en %s", url, PROJECT_DIR)
 

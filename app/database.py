@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS clients (
  email TEXT DEFAULT '',
  phone TEXT DEFAULT '',
  address TEXT DEFAULT '',
- client_type TEXT DEFAULT 'Persona natural',
+ client_type TEXT DEFAULT 'Natural',
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS products (
@@ -163,12 +163,45 @@ def renumber_catalog_codes(con):
     return number
 
 
+def _migrate_rules_v24(con):
+    """2.4: tipos de cliente Natural/Jurídica y unidades fijas. Se aplica una sola vez."""
+    if con.execute("SELECT 1 FROM app_settings WHERE key='migracion_2_4'").fetchone():
+        return False
+    from app import catalog_rules as rules
+    for row in con.execute("SELECT id, client_type FROM clients").fetchall():
+        con.execute("UPDATE clients SET client_type=? WHERE id=?", (rules.client_type(row[1]), row[0]))
+    for row in con.execute("SELECT id, unit FROM products").fetchall():
+        con.execute("UPDATE products SET unit=? WHERE id=?", (rules.product_unit(row[1]), row[0]))
+    for row in con.execute("SELECT id, unit FROM services").fetchall():
+        con.execute("UPDATE services SET unit=? WHERE id=?", (rules.service_unit(row[1]), row[0]))
+    # La tabla de la cotización ya no muestra la columna Tipo por defecto.
+    stored = con.execute("SELECT value FROM app_settings WHERE key='pdf_defaults'").fetchone()
+    if stored:
+        import json
+        try:
+            opts = json.loads(stored[0]); opts["col_type"] = False
+            con.execute("UPDATE app_settings SET value=? WHERE key='pdf_defaults'", (json.dumps(opts, ensure_ascii=False),))
+        except ValueError:
+            pass
+    con.execute("INSERT INTO app_settings(key, value) VALUES('migracion_2_4', '1')")
+    return True
+
+
 def init_db():
     with connection() as con:
         con.executescript(SCHEMA)
         migrate(con)
         con.execute("CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         needs_codes = _needs_code_migration(con)
+        needs_rules = not con.execute("SELECT 1 FROM app_settings WHERE key='migracion_2_4'").fetchone()
+    if needs_rules:
+        import shutil
+        from datetime import datetime
+        from app.config import BACKUP_DIR
+        BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(DB_PATH, BACKUP_DIR / f"cotizaire_antes_2_4_{datetime.now():%Y%m%d_%H%M%S}.db")
+        with connection() as con:
+            _migrate_rules_v24(con)
     if needs_codes:
         # Respaldo antes de renumerar el catálogo.
         import shutil

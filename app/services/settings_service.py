@@ -23,9 +23,9 @@ PDF_OPTION_GROUPS = [
     ]),
     ("Tabla de conceptos", [
         ("col_item", "Columna Ítem (1, 2, 3…)", True),
-        ("col_type", "Columna Tipo (Producto / Servicio)", True),
+        ("col_type", "Columna Tipo (Producto / Servicio)", False),
         ("col_code", "Columna Código", True),
-        ("col_tax", "Columna IVA de cada concepto", True),
+        ("col_tax", "Columna IVA % (aparece solo si algún concepto lleva IVA)", True),
     ]),
     ("Condiciones", [
         ("show_payment", "Forma de pago", True),

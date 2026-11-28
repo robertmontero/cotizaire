@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Receta de PyInstaller para Cotizaire.exe (un solo archivo, sin consola).
+# Receta de PyInstaller para SoftwareCotizaciones.exe (un solo archivo, sin consola).
 # Se usa desde crear_exe.bat:  pyinstaller --noconfirm --clean empaquetado\cotizaire.spec
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
@@ -33,7 +33,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="Cotizaire",
+    name="SoftwareCotizaciones",
     icon=str(ROOT / "empaquetado" / "cotizaire.ico"),
     console=False,
     upx=False,

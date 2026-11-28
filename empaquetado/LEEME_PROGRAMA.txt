@@ -1,34 +1,33 @@
-COTIZAIRE 2.3 - Construaire del Caribe S.A.S.
+SOFTWARE COTIZACIONES 2.4 - Construaire del Caribe S.A.S.
 
 INSTALAR
-1. Copie Cotizaire.exe a cualquier carpeta del equipo (por ejemplo, Escritorio o
-   Documentos). Clic derecho > Enviar a > Escritorio (crear acceso directo).
-2. Doble clic en Cotizaire.exe. Se abre en su propia ventana.
+1. Copie SoftwareCotizaciones.exe a cualquier carpeta del equipo (por ejemplo,
+   Escritorio o Documentos). Clic derecho > Enviar a > Escritorio (crear acceso directo).
+2. Doble clic en SoftwareCotizaciones.exe. Se abre en su propia ventana.
+   Si tenia el anterior Cotizaire.exe, puede borrarlo: los datos se conservan.
 
 La primera vez, Windows puede mostrar "Windows protegio su PC" porque el
 programa no tiene firma digital comercial. Pulse "Mas informacion" y luego
 "Ejecutar de todas formas".
 
 DONDE QUEDAN LAS COTIZACIONES (PDF)
-  Documentos\Cotizaire\Cotizaciones
+  Documentos\Software Cotizaciones
 Cada cotizacion se guarda con su numero, por ejemplo COT-2026-0001.pdf.
-En Cotizaire, en "Cotizaciones" o dentro de una cotizacion, el boton
+En el programa, en "Cotizaciones" o dentro de una cotizacion, el boton
 "Abrir la carpeta" / "Mostrar el PDF en la carpeta" la abre directamente.
 
 SUS DATOS
 Clientes, catalogo y cotizaciones (base de datos) se guardan en:
   %LOCALAPPDATA%\Cotizaire
 (Escriba esa ruta en la barra del Explorador de archivos.)
-Para actualizar Cotizaire, reemplace solo el Cotizaire.exe: los datos se conservan.
+Para actualizar, reemplace solo el .exe: los datos se conservan.
 Haga copia de seguridad de esa carpeta periodicamente.
 
 VENTANA PROPIA
 Usa el componente WebView2 de Microsoft Edge, incluido en Windows 10 y 11.
-Si falta, Cotizaire se abre en el navegador y muestra una ventana pequena con
-el boton "Cerrar Cotizaire". Para instalarlo: busque "WebView2 Runtime" en el
-sitio de Microsoft.
+Si falta, el programa se abre en el navegador y muestra una ventana pequena con
+el boton "Cerrar Software Cotizaciones".
 
 TRAER LOS DATOS DE LA VERSION ANTERIOR (carpeta con start_app.bat)
 Copie la carpeta "instance" de la version anterior dentro de
-%LOCALAPPDATA%\Cotizaire (reemplazando la que exista) con Cotizaire cerrado.
-Al abrir, los codigos del catalogo se convierten solos al formato 0001.
+%LOCALAPPDATA%\Cotizaire (reemplazando la que exista) con el programa cerrado.

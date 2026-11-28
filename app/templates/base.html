@@ -4,16 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0B1D30">
 <link rel="icon" type="image/svg+xml" href="/static/img/emblema.svg">
-<title>{% block title %}Cotizaire{% endblock %}</title>
-<meta name="description" content="Cotizaire: gestión comercial y técnica de climatización y refrigeración.">
-<link rel="stylesheet" href="/static/css/app.css?v=2.3.0">
+<title>{% block title %}Software Cotizaciones{% endblock %}</title>
+<meta name="description" content="Software Cotizaciones: gestión comercial y técnica de climatización y refrigeración.">
+<link rel="stylesheet" href="/static/css/app.css?v=2.4.0">
 </head>
 <body>
 <div class="shell">
   <aside class="sidebar">
-    <a class="brand" href="/" aria-label="Cotizaire, panel principal">
+    <a class="brand" href="/" aria-label="Software Cotizaciones, panel principal">
       <span class="brand-icon" aria-hidden="true"><img src="/static/img/emblema.svg" alt=""></span>
-      <span><strong>COTIZAIRE</strong><small>Construaire del Caribe S.A.S.</small></span>
+      <span><strong>SOFTWARE COTIZACIONES</strong><small>Construaire del Caribe S.A.S.</small></span>
     </a>
     <div class="nav-label">ESPACIO DE TRABAJO</div>
     <a class="nav-link {% if active == 'dashboard' %}active{% endif %}" {% if active == 'dashboard' %}aria-current="page"{% endif %} href="/"><span class="nav-icon">⌂</span><span>Panel principal</span></a>
@@ -27,13 +27,13 @@
     <div class="sidebar-bottom"><div class="sidebar-rule"></div><div class="sidebar-foot"><span class="status-dot"></span> Servicio local activo</div></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><span class="eyebrow">COTIZAIRE / GESTIÓN</span><h1>{% block heading %}Panel principal{% endblock %}</h1></div><div class="topbar-right"><span class="top-pill"><span class="mini-dot"></span> Entorno local</span><span class="top-pill">v2.3</span></div></header>
+    <header class="topbar"><div><span class="eyebrow">SOFTWARE COTIZACIONES / GESTIÓN</span><h1>{% block heading %}Panel principal{% endblock %}</h1></div><div class="topbar-right"><span class="top-pill"><span class="mini-dot"></span> Entorno local</span><span class="top-pill">v2.4</span></div></header>
     {% if request.query_params.get('ok') %}<div class="alert success" role="status">Registro guardado correctamente.</div>{% endif %}
     {% if request.query_params.get('deleted') %}<div class="alert success" role="status">La cotización y su PDF generado se eliminaron correctamente.</div>{% endif %}
     {% if request.query_params.get('error') == 'no_encontrada' %}<div class="alert warning" role="status">La cotización ya no existe o fue eliminada.</div>{% endif %}
     {% if request.query_params.get('error') == 'sin_items' %}<div class="alert error" role="alert">Agrega al menos un producto o servicio antes de guardar la cotización.</div>{% elif request.query_params.get('error') == 'duplicado' %}<div class="alert error" role="alert">Ese código ya existe en productos o servicios. Los códigos no se repiten; déjalo vacío para asignar el siguiente.</div>{% elif request.query_params.get('error') == 'aprobada' %}<div class="alert warning" role="status">La cotización aprobada está protegida contra edición. Puedes duplicarla para preparar una nueva versión comercial.</div>{% elif request.query_params.get('error') == 'codigo' %}<div class="alert error" role="alert">El código debe tener solo números, por ejemplo 0001. Déjalo vacío para asignar el siguiente consecutivo.</div>{% elif request.query_params.get('error') == 'validacion' %}<div class="alert error" role="alert">Revisa los campos: no se permiten valores negativos y los campos obligatorios deben tener información.</div>{% endif %}
     {% block content %}{% endblock %}
-    <footer>COTIZAIRE · Gestión comercial y técnica · CONSTRUAIRE DEL CARIBE S.A.S.</footer>
+    <footer>SOFTWARE COTIZACIONES · Gestión comercial y técnica · CONSTRUAIRE DEL CARIBE S.A.S.</footer>
   </main>
 </div>
 {% block scripts %}{% endblock %}
@@ -90,7 +90,7 @@
 })();
 </script>
 <script>
-/* Cotizaire.exe: "Abrir PDF" se abre con el lector de PDF de Windows. En el navegador no cambia nada. */
+/* Software Cotizaciones.exe: "Abrir PDF" se abre con el lector de PDF de Windows. En el navegador no cambia nada. */
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('a[href$="/pdf"]');
   if (!a || !(window.pywebview && window.pywebview.api && window.pywebview.api.abrir_pdf)) return;

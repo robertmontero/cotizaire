@@ -199,7 +199,8 @@ def generate_quote_pdf(quote_id):
     client_address = escape(quote.get("client_address") or "—")
     client_lines = [f"<b>{client_name}</b>"]
     if opts["show_client_document"]:
-        client_lines.append(f"{escape(quote.get('client_type') or '')}{' · ' if quote.get('client_type') else ''}Identificación: {client_document}")
+        ctype = quote.get('client_type') or ''
+        client_lines.append((f"Persona {escape(ctype.lower())} · " if ctype else "") + f"Identificación: {client_document}")
     if opts["show_client_phone"]:
         client_lines.append(f"Teléfono: {client_phone}")
     if opts["show_client_email"]:
@@ -238,18 +239,21 @@ def generate_quote_pdf(quote_id):
     # Columnas elegidas por la usuaria; la descripción toma el ancho que se libera.
     columns = []
     w = lambda base: base   # anchos fijos: la descripción conserva su espacio con cualquier tamaño de letra
+    # 2.4: Ítem, Código, (Tipo), Descripción, Unidad, Cant., Vr. unitario, IVA % (solo si hay IVA), Total
+    has_tax = (not is_aiu) and any(float(it.get("tax_rate") or 0) > 0 for it in items)
     if opts["col_item"]:
         columns.append(("ÍTEM", w(10.5), lambda it: str(it["_n"])))
     if opts["col_code"]:
         columns.append(("CÓDIGO", w(15), lambda it: escape(str(it.get("code") or "—"))))
     if opts["col_type"]:
-        columns.append(("TIPO", w(18), lambda it: escape(str(it["item_type"]))))
+        columns.append(("TIPO", w(17), lambda it: escape(str(it["item_type"]))))
     columns.append(("DESCRIPCIÓN", 0, lambda it: escape(str(it.get("description", ""))).replace("\n", "<br/>")))
-    columns.append(("CANT.", w(19), lambda it: f"{quantity_text(it['quantity'])} {escape(str(it['unit']))}"))
+    columns.append(("UNIDAD", w(16), lambda it: escape(str(it.get("unit") or ""))))
+    columns.append(("CANT.", w(12), lambda it: quantity_text(it["quantity"])))
     columns.append(("VR. UNITARIO", w(25), lambda it: money(it["unit_price"])))
-    if opts["col_tax"]:
-        columns.append(("IVA", w(12), lambda it: "AIU" if is_aiu else f"{quantity_text(it['tax_rate'])}%"))
-    columns.append(("VALOR TOTAL", w(29), lambda it: money(it["line_total"])))
+    if opts["col_tax"] and has_tax:
+        columns.append(("IVA %", w(12), lambda it: f"{quantity_text(it['tax_rate'])}%"))
+    columns.append(("TOTAL", w(29), lambda it: money(it["line_total"])))
     fixed = sum(w for _, w, _ in columns)
     widths = [(w or (186 - fixed)) * mm for _, w, _ in columns]
     desc_index = [c[0] for c in columns].index("DESCRIPCIÓN")
@@ -270,7 +274,7 @@ def generate_quote_pdf(quote_id):
         ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
         ("ALIGN", (desc_index + 1, 1), (-1, -1), "RIGHT"),
     ]))
-    money_cols = [i for i, c in enumerate(columns) if c[0] in ("VR. UNITARIO", "VALOR TOTAL")]
+    money_cols = [i for i, c in enumerate(columns) if c[0] in ("VR. UNITARIO", "TOTAL")]
     for r in rows:
         for i in money_cols:
             r[i].style = styles["TableHeadRight"] if r is rows[0] else styles["TableCellRight"]

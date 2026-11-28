@@ -29,8 +29,8 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "Cotizaire"
-    app_version: str = "2.3.0"
+    app_name: str = "Software Cotizaciones"
+    app_version: str = "2.4.0"
     host: str = "127.0.0.1"
     port: int = 8765
     company_name: str = "CONSTRUAIRE DEL CARIBE S.A.S."
@@ -104,11 +104,11 @@ def _documents_dir():
     return Path.home() / "Documents"
 
 
-# 2.2: en el programa (.exe) los PDF quedan en Documentos\Cotizaire\Cotizaciones, fácil de encontrar.
+# En el programa (.exe) los PDF quedan en Documentos\Software Cotizaciones, fácil de encontrar.
 if os.environ.get("COTIZAIRE_PDF_DIR"):
     QUOTE_DIR = Path(os.environ["COTIZAIRE_PDF_DIR"])
 elif FROZEN and "COTIZAIRE_HOME" not in os.environ:
-    QUOTE_DIR = _documents_dir() / "Cotizaire" / "Cotizaciones"
+    QUOTE_DIR = _documents_dir() / "Software Cotizaciones"
 else:
     QUOTE_DIR = INSTANCE_DIR / "cotizaciones_pdf"
 EXPORT_DIR = INSTANCE_DIR / "exportaciones"
