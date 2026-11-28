@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="/static/img/emblema.svg">
 <title>{% block title %}Cotizaire{% endblock %}</title>
 <meta name="description" content="Cotizaire: gestión comercial y técnica de climatización y refrigeración.">
-<link rel="stylesheet" href="/static/css/app.css?v=2.1.1">
+<link rel="stylesheet" href="/static/css/app.css?v=2.2.0">
 </head>
 <body>
 <div class="shell">
@@ -27,7 +27,7 @@
     <div class="sidebar-bottom"><div class="sidebar-rule"></div><div class="sidebar-foot"><span class="status-dot"></span> Servicio local activo</div></div>
   </aside>
   <main class="main">
-    <header class="topbar"><div><span class="eyebrow">COTIZAIRE / GESTIÓN</span><h1>{% block heading %}Panel principal{% endblock %}</h1></div><div class="topbar-right"><span class="top-pill"><span class="mini-dot"></span> Entorno local</span><span class="top-pill">v2.1</span></div></header>
+    <header class="topbar"><div><span class="eyebrow">COTIZAIRE / GESTIÓN</span><h1>{% block heading %}Panel principal{% endblock %}</h1></div><div class="topbar-right"><span class="top-pill"><span class="mini-dot"></span> Entorno local</span><span class="top-pill">v2.2</span></div></header>
     {% if request.query_params.get('ok') %}<div class="alert success" role="status">Registro guardado correctamente.</div>{% endif %}
     {% if request.query_params.get('deleted') %}<div class="alert success" role="status">La cotización y su PDF generado se eliminaron correctamente.</div>{% endif %}
     {% if request.query_params.get('error') == 'no_encontrada' %}<div class="alert warning" role="status">La cotización ya no existe o fue eliminada.</div>{% endif %}

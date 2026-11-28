@@ -11,6 +11,14 @@
 <div class="panel form-panel pdf-options" data-pdf-options>
   <h3>¿Qué aparece en el PDF?</h3>
   <p class="form-help">Marca lo que quieres mostrar al cliente. Lo que desmarques no aparece en el documento.</p>
+  <fieldset class="option-group font-size-group"><legend>Tamaño de la letra</legend>
+    <p class="form-help">Agranda el texto de la información del cliente, las condiciones, la tabla, los totales y lo que sigue. Los datos de la empresa no cambian.</p>
+    <div class="size-choices">
+    {% for key, label, scale in [("normal","Normal",1.0),("grande","Grande",1.15),("muy_grande","Muy grande",1.3)] %}
+      <label class="size-choice"><input type="radio" name="pdf_font_size" value="{{ key }}" data-font-size {% if (options.font_size or 'normal')==key %}checked{% endif %}><span style="font-size:{{ 15*scale }}px">Aa</span><small>{{ label }}</small></label>
+    {% endfor %}
+    </div>
+  </fieldset>
   <div class="option-groups">
   {% for title, opts in groups %}
     <fieldset class="option-group"><legend>{{ title }}</legend>
@@ -49,6 +57,8 @@
   form.addEventListener('submit', function () {
     var data = {};
     panel.querySelectorAll('[data-opt]').forEach(function (cb) { data[cb.dataset.opt] = cb.checked; });
+    var size = panel.querySelector('[data-font-size]:checked');
+    data.font_size = size ? size.value : 'normal';
     data.extra_sections = Array.prototype.map.call(list.querySelectorAll('.extra-row'), function (row) {
       return { title: row.querySelector('.extra-title-input').value, text: row.querySelector('.extra-text-input').value };
     });

@@ -1,9 +1,9 @@
 import json
 from datetime import date
 from fastapi import APIRouter, Request, Form
-from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse
+from fastapi.responses import RedirectResponse, HTMLResponse, FileResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
-from app.config import (BASE_DIR, DEFAULT_PAYMENT_TERMS, DEFAULT_DELIVERY_TIME, DEFAULT_WARRANTY,
+from app.config import (BASE_DIR, QUOTE_DIR, DEFAULT_PAYMENT_TERMS, DEFAULT_DELIVERY_TIME, DEFAULT_WARRANTY,
     DEFAULT_EXCLUSIONS, COMPANY_TAX_REGIME)
 from app.services import quotes as quote_service, settings_service
 from app.services import catalog_service
@@ -11,6 +11,28 @@ from app.services.pdf import generate_quote_pdf
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(BASE_DIR / "app" / "templates"))
+templates.env.globals["QUOTE_DIR"] = str(QUOTE_DIR)
+
+
+@router.post("/cotizaciones/carpeta")
+def open_quote_folder(quote_id: str = Form("")):
+    """Abre en el Explorador de Windows la carpeta de las cotizaciones (y marca el PDF si se indica)."""
+    import os, subprocess, sys
+    target = None
+    if quote_id.isdigit():
+        quote, _ = quote_service.get_quote(int(quote_id))
+        if quote:
+            target = generate_quote_pdf(int(quote_id))
+    if sys.platform != "win32":
+        return JSONResponse({"ok": False, "path": str(target or QUOTE_DIR)})
+    try:
+        if target:
+            subprocess.Popen(["explorer", f"/select,{target}"])
+        else:
+            os.startfile(str(QUOTE_DIR))
+    except OSError:
+        return JSONResponse({"ok": False, "path": str(target or QUOTE_DIR)})
+    return JSONResponse({"ok": True, "path": str(target or QUOTE_DIR)})
 
 def editor_context(request, quote=None, items=None, mode="new"):
     quote = dict(quote or {})

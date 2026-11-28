@@ -387,3 +387,17 @@ th{font-size:13.5px!important;letter-spacing:.02em}
 .items-table .desc-input{min-width:160px}.items-table .price{width:104px}.items-table select.type{width:104px}.remove-btn{padding:6px 9px}
 .items-table .qty,.items-table .tax{width:58px}.items-table .unit{width:74px}.items-table select.type{width:100px}
 .remove-btn{width:40px;height:40px;padding:0;font-size:18px;font-weight:700}.items-table select.type{padding:8px 4px!important;width:108px}.items-table .desc-input{min-height:78px}
+/* 2.2 — tamaño de letra del PDF y carpeta de cotizaciones */
+.font-size-group{margin-bottom:18px}
+.size-choices{display:flex;gap:12px;flex-wrap:wrap}
+.size-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:110px;min-height:84px;padding:10px 16px;border:2px solid #D9E2E8;border-radius:12px;background:#fff;cursor:pointer;font-weight:700;color:#0B1D30}
+.size-choice input{position:absolute;opacity:0;pointer-events:none}
+.size-choice small{font-size:14px;font-weight:600;color:#4A5A68}
+.size-choice:has(input:checked){border-color:#F26A1E;background:#FFF1E8;box-shadow:0 0 0 3px rgba(242,106,30,.18)}
+.size-choice:has(input:focus-visible){outline:3px solid #1F5E8C;outline-offset:2px}
+.folder-box{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px 18px;border:1px solid #D9E2E8;border-left:5px solid #F26A1E;border-radius:12px;background:#F8FAFC;margin:0 0 18px}
+.folder-box .folder-icon{font-size:26px}
+.folder-box .folder-text{flex:1 1 320px;min-width:0}
+.folder-box strong{display:block;font-size:16px;color:#0B1D30}
+.folder-box code{display:block;font-size:15px;color:#1F5E8C;word-break:break-all;background:none;padding:0;margin-top:2px}
+.folder-box .folder-file{font-size:14px;color:#4A5A68;margin-top:4px}

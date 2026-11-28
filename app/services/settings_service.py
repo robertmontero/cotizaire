@@ -22,6 +22,7 @@ PDF_OPTION_GROUPS = [
         ("show_client_address", "Dirección", True),
     ]),
     ("Tabla de conceptos", [
+        ("col_item", "Columna Ítem (1, 2, 3…)", True),
         ("col_type", "Columna Tipo (Producto / Servicio)", True),
         ("col_code", "Columna Código", True),
         ("col_tax", "Columna IVA de cada concepto", True),
@@ -41,6 +42,10 @@ PDF_OPTION_GROUPS = [
 ]
 BASE_OPTIONS = {key: default for _, opts in PDF_OPTION_GROUPS for key, _, default in opts}
 BASE_OPTIONS["extra_sections"] = []
+# Tamaño de letra del cuerpo (todo lo que va después de los datos de la empresa).
+FONT_SIZES = [("normal", "Normal", 1.0), ("grande", "Grande", 1.15), ("muy_grande", "Muy grande", 1.3)]
+FONT_SCALE = {key: scale for key, _, scale in FONT_SIZES}
+BASE_OPTIONS["font_size"] = "normal"
 
 TEXT_DEFAULTS = {
     "payment_terms": ("Forma de pago", lambda: config.DEFAULT_PAYMENT_TERMS),
@@ -94,6 +99,8 @@ def normalize_options(raw):
     for key, default in BASE_OPTIONS.items():
         if key == "extra_sections":
             opts[key] = clean_sections(raw.get(key))
+        elif key == "font_size":
+            opts[key] = raw.get(key) if raw.get(key) in FONT_SCALE else "normal"
         elif key in raw:
             opts[key] = bool(raw[key])
     return opts

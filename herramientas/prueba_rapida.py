@@ -21,6 +21,10 @@ with TestClient(app) as client:
     qid, number = quotes.create_quote(cid, "2026-11-28", 30, 0, 19, items, {"pdf_options": opts})
     pdf = generate_quote_pdf(qid)
     assert Path(pdf).stat().st_size > 5000
+    for size in ("grande", "muy_grande"):
+        q2, _ = quotes.create_quote(cid, "2026-11-28", 30, 0, 19, items, {"pdf_options": {"font_size": size}})
+        assert Path(generate_quote_pdf(q2)).stat().st_size > 5000
+    assert client.get(f"/cotizaciones/{qid}").status_code == 200
     r = client.post("/preferencias", data={"valid_days": "15", "payment_terms": "Contado", "delivery_time": "",
                                           "warranty_terms": "", "exclusions": "", "pdf_options_json": "{}"},
                     follow_redirects=False)

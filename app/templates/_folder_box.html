@@ -1,0 +1,32 @@
+{# Muestra dónde se guardan los PDF y permite abrir la carpeta #}
+{% macro folder_box(quote=None) %}
+<div class="folder-box">
+  <span class="folder-icon" aria-hidden="true">📁</span>
+  <div class="folder-text">
+    <strong>{% if quote %}El PDF de esta cotización está guardado en:{% else %}Las cotizaciones en PDF se guardan en esta carpeta:{% endif %}</strong>
+    <code data-folder-path>{{ QUOTE_DIR }}</code>
+    {% if quote %}<div class="folder-file">Archivo: <b>{{ quote.number }}.pdf</b></div>{% endif %}
+  </div>
+  <button type="button" class="btn btn-secondary" data-open-folder="{{ quote.id if quote else '' }}">{% if quote %}Mostrar el PDF en la carpeta{% else %}Abrir la carpeta{% endif %}</button>
+  <button type="button" class="btn btn-secondary" data-copy-folder>Copiar ubicación</button>
+  <span class="folder-msg muted" role="status"></span>
+</div>
+<script>
+(function () {
+  var box = document.currentScript.previousElementSibling, msg = box.querySelector('.folder-msg');
+  box.querySelector('[data-open-folder]').addEventListener('click', function () {
+    var body = new FormData(); body.append('quote_id', this.dataset.openFolder);
+    msg.textContent = 'Abriendo…';
+    fetch('/cotizaciones/carpeta', {method: 'POST', body: body}).then(function (r) { return r.json(); }).then(function (d) {
+      msg.textContent = d.ok ? 'Se abrió la carpeta en Windows.' : 'No se pudo abrir: copia la ubicación y pégala en el Explorador.';
+    }).catch(function () { msg.textContent = 'No se pudo abrir la carpeta.'; });
+  });
+  box.querySelector('[data-copy-folder]').addEventListener('click', function () {
+    var text = box.querySelector('[data-folder-path]').textContent;
+    var done = function () { msg.textContent = 'Ubicación copiada. Pégala en la barra del Explorador de archivos.'; };
+    if (navigator.clipboard) { navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copia esta ubicación:', text); }); }
+    else { window.prompt('Copia esta ubicación:', text); }
+  });
+})();
+</script>
+{% endmacro %}

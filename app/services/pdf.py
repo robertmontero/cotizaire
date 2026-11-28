@@ -22,12 +22,14 @@ from app.config import (
     COMPANY_WEBSITE,
 )
 from app.services.quotes import get_quote
-from app.services.settings_service import normalize_options
+from app.services.settings_service import normalize_options, FONT_SCALE
 
 GRAPHITE = colors.HexColor(BRAND_GRAPHITE)
 BLUE = colors.HexColor(BRAND_BLUE)
 ORANGE = colors.HexColor(BRAND_ORANGE)
 LIGHT = colors.HexColor("#F3F6F8")
+GRAY = colors.HexColor("#DADDE1")       # 2.2: fondo gris de títulos de columnas y del TOTAL
+GRAY_LINE = colors.HexColor("#B9BEC4")
 LINE = colors.HexColor("#D9E2E8")
 WHITE = colors.white
 LOGO_PATH = BASE_DIR / "app" / "static" / "img" / "construaire_logo.png"
@@ -86,6 +88,8 @@ def generate_quote_pdf(quote_id):
         author=COMPANY_NAME,
         subject="Oferta comercial de climatización y refrigeración",
     )
+    opts = normalize_options(quote.get("pdf_options") or "")
+    k = FONT_SCALE.get(opts.get("font_size"), 1.0)   # escala del cuerpo (después de los datos de la empresa)
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(
         name="CompanyMeta", parent=styles["Normal"], fontName=FONT,
@@ -104,30 +108,40 @@ def generate_quote_pdf(quote_id):
     ))
     styles.add(ParagraphStyle(
         name="TableHeadWhite", parent=styles["Normal"], fontName=FONT_BOLD,
-        fontSize=7.5, leading=8.6, textColor=WHITE,
+        fontSize=7.5 * min(k, 1.15), leading=8.6 * min(k, 1.15), textColor=GRAPHITE,
     ))
     styles.add(ParagraphStyle(
         name="TableCell", parent=styles["Normal"], fontName=FONT,
-        fontSize=7.7, leading=9.7, textColor=GRAPHITE,
+        fontSize=7.7 * k, leading=9.7 * k, textColor=GRAPHITE,
     ))
+    styles.add(ParagraphStyle(name="TableCellCenter", parent=styles["TableCell"], alignment=1))
+    styles.add(ParagraphStyle(name="TableHeadCenter", parent=styles["TableHeadWhite"], alignment=1))
+    styles.add(ParagraphStyle(name="TableCellRight", parent=styles["TableCell"], alignment=TA_RIGHT))
+    styles.add(ParagraphStyle(name="TableHeadRight", parent=styles["TableHeadWhite"], alignment=TA_RIGHT))
     styles.add(ParagraphStyle(
         name="SectionHeading", parent=styles["Normal"], fontName=FONT_BOLD,
-        fontSize=9.9, leading=13.0, textColor=GRAPHITE, spaceAfter=3,
+        fontSize=9.9 * k, leading=13.0 * k, textColor=GRAPHITE, spaceAfter=3,
+    ))
+    styles.add(ParagraphStyle(
+        name="TotalLabel", parent=styles["Normal"], fontName=FONT_BOLD,
+        fontSize=9.4 * k, leading=13.0 * k, textColor=GRAPHITE,
+    ))
+    styles.add(ParagraphStyle(
+        name="TotalAmount", parent=styles["TotalLabel"], alignment=TA_RIGHT,
     ))
     styles.add(ParagraphStyle(
         name="Amount", parent=styles["Normal"], fontName=FONT,
-        fontSize=8.8, leading=11.5, textColor=GRAPHITE, alignment=TA_RIGHT,
+        fontSize=8.8 * k, leading=11.5 * k, textColor=GRAPHITE, alignment=TA_RIGHT,
     ))
     styles.add(ParagraphStyle(
         name="Tiny", parent=styles["Normal"], fontName=FONT,
-        fontSize=7.2, leading=9.2, textColor=colors.HexColor("#6B7782"),
+        fontSize=7.2 * k, leading=9.2 * k, textColor=colors.HexColor("#6B7782"),
     ))
     styles.add(ParagraphStyle(
         name="SmallGray", parent=styles["Normal"], fontName=FONT,
-        fontSize=8.2, leading=10.8, textColor=colors.HexColor("#53616C"),
+        fontSize=8.2 * k, leading=10.8 * k, textColor=colors.HexColor("#53616C"),
     ))
 
-    opts = normalize_options(quote.get("pdf_options") or "")
     story = []
     if opts["show_logo"] and LOGO_PATH.exists():
         from reportlab.lib.utils import ImageReader
@@ -209,7 +223,7 @@ def generate_quote_pdf(quote_id):
         widths = [93 * mm, 93 * mm]
     ct = Table([head, body], colWidths=widths)
     ct.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), LIGHT),
+        ("BACKGROUND", (0, 0), (-1, 0), GRAY),
         ("BOX", (0, 0), (-1, -1), 0.55, LINE),
         ("INNERGRID", (0, 0), (-1, -1), 0.35, LINE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -223,36 +237,46 @@ def generate_quote_pdf(quote_id):
     is_aiu = quote.get("tax_mode") == "aiu"
     # Columnas elegidas por la usuaria; la descripción toma el ancho que se libera.
     columns = []
-    if opts["col_type"]:
-        columns.append(("TIPO", 18, lambda it: escape(str(it["item_type"]))))
+    w = lambda base: base   # anchos fijos: la descripción conserva su espacio con cualquier tamaño de letra
+    if opts["col_item"]:
+        columns.append(("ÍTEM", w(10.5), lambda it: str(it["_n"])))
     if opts["col_code"]:
-        columns.append(("CÓDIGO", 15, lambda it: escape(str(it.get("code") or "—"))))
+        columns.append(("CÓDIGO", w(15), lambda it: escape(str(it.get("code") or "—"))))
+    if opts["col_type"]:
+        columns.append(("TIPO", w(18), lambda it: escape(str(it["item_type"]))))
     columns.append(("DESCRIPCIÓN", 0, lambda it: escape(str(it.get("description", ""))).replace("\n", "<br/>")))
-    columns.append(("CANT.", 19, lambda it: f"{quantity_text(it['quantity'])} {escape(str(it['unit']))}"))
-    columns.append(("VR. UNITARIO", 25, lambda it: money(it["unit_price"])))
+    columns.append(("CANT.", w(19), lambda it: f"{quantity_text(it['quantity'])} {escape(str(it['unit']))}"))
+    columns.append(("VR. UNITARIO", w(25), lambda it: money(it["unit_price"])))
     if opts["col_tax"]:
-        columns.append(("IVA", 12, lambda it: "AIU" if is_aiu else f"{quantity_text(it['tax_rate'])}%"))
-    columns.append(("VALOR TOTAL", 29, lambda it: money(it["line_total"])))
+        columns.append(("IVA", w(12), lambda it: "AIU" if is_aiu else f"{quantity_text(it['tax_rate'])}%"))
+    columns.append(("VALOR TOTAL", w(29), lambda it: money(it["line_total"])))
     fixed = sum(w for _, w, _ in columns)
     widths = [(w or (186 - fixed)) * mm for _, w, _ in columns]
     desc_index = [c[0] for c in columns].index("DESCRIPCIÓN")
     rows = [[_paragraph(title, styles["TableHeadWhite"]) for title, _, _ in columns]]
-    for item in items:
+    for n, item in enumerate(items, 1):
+        item["_n"] = n
         rows.append([_paragraph(fn(item), styles["TableCell"]) for _, _, fn in columns])
     table = Table(rows, colWidths=widths, repeatRows=1)
     table.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), GRAPHITE),
-        ("TEXTCOLOR", (0, 0), (-1, 0), WHITE),
+        ("BACKGROUND", (0, 0), (-1, 0), GRAY),
         ("FONTNAME", (0, 0), (-1, 0), FONT_BOLD),
         ("GRID", (0, 0), (-1, -1), 0.35, LINE),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.8, GRAY_LINE),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 4),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
         ("TOPPADDING", (0, 0), (-1, -1), 4),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [WHITE, LIGHT]),
         ("ALIGN", (desc_index + 1, 1), (-1, -1), "RIGHT"),
     ]))
+    money_cols = [i for i, c in enumerate(columns) if c[0] in ("VR. UNITARIO", "VALOR TOTAL")]
+    for r in rows:
+        for i in money_cols:
+            r[i].style = styles["TableHeadRight"] if r is rows[0] else styles["TableCellRight"]
+    if opts["col_item"]:
+        for r in rows:
+            r[0].style = styles["TableCellCenter"] if r is not rows[0] else styles["TableHeadCenter"]
     story.extend([table, Spacer(1, 5 * mm)])
 
     # ---- Totales (simplificados) ----
@@ -269,14 +293,14 @@ def generate_quote_pdf(quote_id):
     if not opts["show_breakdown"]:
         totals = []
     total_label = "TOTAL" if opts["show_breakdown"] or not float(quote.get("tax_amount") or 0) else "TOTAL (IVA incluido)"
-    totals.append([_paragraph(f"<font color='white'><b>{total_label}</b></font>", styles["QuoteMeta"]),
-                   _paragraph(f"<font color='white'><b>{money(quote['total'])}</b></font>", styles["QuoteMetaRight"])])
+    totals.append([_paragraph(total_label, styles["TotalLabel"]),
+                   _paragraph(money(quote["total"]), styles["TotalAmount"])])
     tt = Table(totals, colWidths=[46 * mm, 36 * mm], hAlign="RIGHT")
     tt.setStyle(TableStyle([
         ("ALIGN", (1, 0), (1, -1), "RIGHT"),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("BACKGROUND", (0, -1), (-1, -1), BLUE),
-        ("LINEABOVE", (0, -1), (-1, -1), 1.2, ORANGE),
+        ("BACKGROUND", (0, -1), (-1, -1), GRAY),
+        ("BOX", (0, -1), (-1, -1), 0.6, GRAY_LINE),
         ("LEFTPADDING", (0, 0), (-1, -1), 8),
         ("RIGHTPADDING", (0, 0), (-1, -1), 8),
         ("TOPPADDING", (0, 0), (-1, -1), 3),

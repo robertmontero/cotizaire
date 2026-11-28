@@ -1,4 +1,4 @@
-COTIZAIRE 2.0 - Construaire del Caribe S.A.S.
+COTIZAIRE 2.2 - Construaire del Caribe S.A.S.
 
 INSTALAR
 1. Copie Cotizaire.exe a cualquier carpeta del equipo (por ejemplo, Escritorio o
@@ -9,8 +9,14 @@ La primera vez, Windows puede mostrar "Windows protegio su PC" porque el
 programa no tiene firma digital comercial. Pulse "Mas informacion" y luego
 "Ejecutar de todas formas".
 
+DONDE QUEDAN LAS COTIZACIONES (PDF)
+  Documentos\Cotizaire\Cotizaciones
+Cada cotizacion se guarda con su numero, por ejemplo COT-2026-0001.pdf.
+En Cotizaire, en "Cotizaciones" o dentro de una cotizacion, el boton
+"Abrir la carpeta" / "Mostrar el PDF en la carpeta" la abre directamente.
+
 SUS DATOS
-Clientes, catalogo, cotizaciones y PDF se guardan en:
+Clientes, catalogo y cotizaciones (base de datos) se guardan en:
   %LOCALAPPDATA%\Cotizaire
 (Escriba esa ruta en la barra del Explorador de archivos.)
 Para actualizar Cotizaire, reemplace solo el Cotizaire.exe: los datos se conservan.

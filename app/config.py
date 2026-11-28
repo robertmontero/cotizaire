@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Cotizaire"
-    app_version: str = "2.1.1"
+    app_version: str = "2.2.0"
     host: str = "127.0.0.1"
     port: int = 8765
     company_name: str = "CONSTRUAIRE DEL CARIBE S.A.S."
@@ -89,7 +89,28 @@ DATA_DIR = INSTANCE_DIR / "data"
 BACKUP_DIR = PROJECT_DIR / "backups"
 LOG_DIR = PROJECT_DIR / "logs"
 DB_PATH = DATA_DIR / "cotizaire.db"
-QUOTE_DIR = INSTANCE_DIR / "cotizaciones_pdf"
+
+
+def _documents_dir():
+    """Carpeta Documentos real de Windows (también si está redirigida a OneDrive)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        buf = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value:  # CSIDL_PERSONAL
+            return Path(buf.value)
+    except Exception:
+        pass
+    return Path.home() / "Documents"
+
+
+# 2.2: en el programa (.exe) los PDF quedan en Documentos\Cotizaire\Cotizaciones, fácil de encontrar.
+if os.environ.get("COTIZAIRE_PDF_DIR"):
+    QUOTE_DIR = Path(os.environ["COTIZAIRE_PDF_DIR"])
+elif FROZEN and "COTIZAIRE_HOME" not in os.environ:
+    QUOTE_DIR = _documents_dir() / "Cotizaire" / "Cotizaciones"
+else:
+    QUOTE_DIR = INSTANCE_DIR / "cotizaciones_pdf"
 EXPORT_DIR = INSTANCE_DIR / "exportaciones"
 for directory in (INSTANCE_DIR, DATA_DIR, BACKUP_DIR, LOG_DIR, QUOTE_DIR, EXPORT_DIR):
     directory.mkdir(parents=True, exist_ok=True)
