@@ -1,0 +1,48 @@
+# Python / virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local database, uploaded/exported data and generated PDFs
+instance/
+instance/installation.id
+*.db
+*.sqlite
+*.sqlite3
+backups/
+exports/
+
+# Runtime logs and PID files
+logs/
+*.log
+*.pid
+
+# Build artifacts and caches
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+node_modules/
+
+# Windows noise
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Ejecutable de Windows (se genera en GitHub Actions)
+.venv-exe/
+build_exe/
+dist_exe/
+Cotizaire_programa/
+*.spec.bak

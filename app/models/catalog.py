@@ -1,0 +1,36 @@
+from pydantic import BaseModel, ConfigDict, Field
+
+class ClientInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+    name: str = Field(min_length=1, max_length=180)
+    document: str = Field(default="", max_length=40)
+    email: str = Field(default="", max_length=180)
+    phone: str = Field(default="", max_length=60)
+    address: str = Field(default="", max_length=240)
+    client_type: str = Field(default="Persona natural", max_length=60)
+    data_consent: bool = False
+    consent_date: str = Field(default="", max_length=20)
+    consent_channel: str = Field(default="", max_length=60)
+
+class ProductInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+    code: str = Field(default="", max_length=48)
+    name: str = Field(min_length=1, max_length=180)
+    category: str = Field(default="Producto", max_length=80)
+    brand: str = Field(default="", max_length=100)
+    model: str = Field(default="", max_length=100)
+    reference: str = Field(default="", max_length=100)
+    capacity: str = Field(default="", max_length=80)
+    unit: str = Field(default="unidad", max_length=30)
+    cost: float = Field(default=0, ge=0)
+    price: float = Field(default=0, ge=0)
+    stock: float = Field(default=0, ge=0)
+    min_stock: float = Field(default=0, ge=0)
+
+class ServiceInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+    code: str = Field(default="", max_length=48)
+    name: str = Field(min_length=1, max_length=180)
+    description: str = Field(default="", max_length=1000)
+    unit: str = Field(default="servicio", max_length=30)
+    price: float = Field(default=0, ge=0)

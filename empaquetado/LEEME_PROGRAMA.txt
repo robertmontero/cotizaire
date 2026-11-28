@@ -1,0 +1,28 @@
+COTIZAIRE 2.0 - Construaire del Caribe S.A.S.
+
+INSTALAR
+1. Copie Cotizaire.exe a cualquier carpeta del equipo (por ejemplo, Escritorio o
+   Documentos). Clic derecho > Enviar a > Escritorio (crear acceso directo).
+2. Doble clic en Cotizaire.exe. Se abre en su propia ventana.
+
+La primera vez, Windows puede mostrar "Windows protegio su PC" porque el
+programa no tiene firma digital comercial. Pulse "Mas informacion" y luego
+"Ejecutar de todas formas".
+
+SUS DATOS
+Clientes, catalogo, cotizaciones y PDF se guardan en:
+  %LOCALAPPDATA%\Cotizaire
+(Escriba esa ruta en la barra del Explorador de archivos.)
+Para actualizar Cotizaire, reemplace solo el Cotizaire.exe: los datos se conservan.
+Haga copia de seguridad de esa carpeta periodicamente.
+
+VENTANA PROPIA
+Usa el componente WebView2 de Microsoft Edge, incluido en Windows 10 y 11.
+Si falta, Cotizaire se abre en el navegador y muestra una ventana pequena con
+el boton "Cerrar Cotizaire". Para instalarlo: busque "WebView2 Runtime" en el
+sitio de Microsoft.
+
+TRAER LOS DATOS DE LA VERSION ANTERIOR (carpeta con start_app.bat)
+Copie la carpeta "instance" de la version anterior dentro de
+%LOCALAPPDATA%\Cotizaire (reemplazando la que exista) con Cotizaire cerrado.
+Al abrir, los codigos del catalogo se convierten solos al formato 0001.

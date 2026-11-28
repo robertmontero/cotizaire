@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_pdf_options.html" import pdf_options_panel %}
+{% block title %}Preferencias · Cotizaire{% endblock %}{% block heading %}Preferencias{% endblock %}
+{% block content %}
+<div class="topbar"><div><span class="eyebrow">CONFIGURACIÓN</span><h1>Preferencias de la cotización</h1><p>Así empieza cada cotización nueva. En cada cotización puedes cambiarlo todo antes de guardarla.</p></div></div>
+{% if saved %}<div class="alert success" role="status">Preferencias guardadas. Las próximas cotizaciones empezarán así.</div>{% endif %}
+<form method="post" action="/preferencias" class="stack-form">
+<div class="panel form-panel"><h3>Textos de cada cotización nueva</h3>
+<div class="form-grid">
+  <label>Días de validez de la oferta<input type="number" name="valid_days" min="1" max="365" value="{{ texts.valid_days }}"></label>
+  <label class="span-2">Forma de pago<textarea name="payment_terms" rows="2">{{ texts.payment_terms }}</textarea></label>
+  <label class="span-2">Tiempo de entrega o ejecución<textarea name="delivery_time" rows="2">{{ texts.delivery_time }}</textarea></label>
+  <div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Garantía</span><label class="switch"><input type="checkbox" name="show_warranty" value="1" {% if texts.show_warranty %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea name="warranty_terms" rows="4" aria-label="Texto de la garantía">{{ texts.warranty_terms }}</textarea></div>
+  <div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Observaciones</span><label class="switch"><input type="checkbox" name="show_exclusions" value="1" {% if texts.show_exclusions %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea name="exclusions" rows="4" aria-label="Texto de observaciones">{{ texts.exclusions }}</textarea></div>
+</div></div>
+{{ pdf_options_panel(groups, options) }}
+<div class="form-actions sticky-actions"><button class="btn btn-lg" type="submit">Guardar preferencias</button><a class="btn btn-secondary btn-lg" href="/cotizaciones/nueva">Ir a nueva cotización</a></div>
+</form>
+{% endblock %}

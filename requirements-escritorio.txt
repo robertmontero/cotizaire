@@ -1,0 +1,4 @@
+# Solo para crear Cotizaire.exe (no se necesitan para usar la versión con .bat)
+-r requirements.txt
+pywebview>=5.3,<7.0
+pyinstaller>=6.10,<7.0

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B1D30">
+<link rel="icon" type="image/svg+xml" href="/static/img/emblema.svg">
+<title>{% block title %}Cotizaire{% endblock %}</title>
+<meta name="description" content="Cotizaire: gestión comercial y técnica de climatización y refrigeración.">
+<link rel="stylesheet" href="/static/css/app.css?v=2.1.0">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="Cotizaire, panel principal">
+      <span class="brand-icon" aria-hidden="true"><img src="/static/img/emblema.svg" alt=""></span>
+      <span><strong>COTIZAIRE</strong><small>Construaire del Caribe S.A.S.</small></span>
+    </a>
+    <div class="nav-label">ESPACIO DE TRABAJO</div>
+    <a class="nav-link {% if active == 'dashboard' %}active{% endif %}" {% if active == 'dashboard' %}aria-current="page"{% endif %} href="/"><span class="nav-icon">⌂</span><span>Panel principal</span></a>
+    <a class="nav-link {% if active == 'quotes' %}active{% endif %}" {% if active == 'quotes' %}aria-current="page"{% endif %} href="/cotizaciones"><span class="nav-icon">▤</span><span>Cotizaciones</span></a>
+    <a class="nav-link {% if active == 'clients' %}active{% endif %}" {% if active == 'clients' %}aria-current="page"{% endif %} href="/clientes"><span class="nav-icon">♙</span><span>Clientes</span></a>
+    <div class="nav-label">CATÁLOGOS Y OPERACIÓN</div>
+    <a class="nav-link {% if active == 'products' %}active{% endif %}" {% if active == 'products' %}aria-current="page"{% endif %} href="/inventario"><span class="nav-icon">▣</span><span>Productos e inventario</span></a>
+    <a class="nav-link {% if active == 'services' %}active{% endif %}" {% if active == 'services' %}aria-current="page"{% endif %} href="/servicios"><span class="nav-icon">⌘</span><span>Servicios</span></a>
+    <a class="nav-link {% if active == 'guide' %}active{% endif %}" {% if active == 'guide' %}aria-current="page"{% endif %} href="/guia"><span class="nav-icon">ⓘ</span><span>Guía de apoyo</span></a>
+    <a class="nav-link {% if active == 'settings' %}active{% endif %}" {% if active == 'settings' %}aria-current="page"{% endif %} href="/preferencias"><span class="nav-icon">⚙</span><span>Preferencias</span></a>
+    <div class="sidebar-bottom"><div class="sidebar-rule"></div><div class="sidebar-foot"><span class="status-dot"></span> Servicio local activo</div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><div><span class="eyebrow">COTIZAIRE / GESTIÓN</span><h1>{% block heading %}Panel principal{% endblock %}</h1></div><div class="topbar-right"><span class="top-pill"><span class="mini-dot"></span> Entorno local</span><span class="top-pill">v2.1</span></div></header>
+    {% if request.query_params.get('ok') %}<div class="alert success" role="status">Registro guardado correctamente.</div>{% endif %}
+    {% if request.query_params.get('deleted') %}<div class="alert success" role="status">La cotización y su PDF generado se eliminaron correctamente.</div>{% endif %}
+    {% if request.query_params.get('error') == 'no_encontrada' %}<div class="alert warning" role="status">La cotización ya no existe o fue eliminada.</div>{% endif %}
+    {% if request.query_params.get('error') == 'sin_items' %}<div class="alert error" role="alert">Agrega al menos un producto o servicio antes de guardar la cotización.</div>{% elif request.query_params.get('error') == 'duplicado' %}<div class="alert error" role="alert">Ese código ya existe en productos o servicios. Los códigos no se repiten; déjalo vacío para asignar el siguiente.</div>{% elif request.query_params.get('error') == 'aprobada' %}<div class="alert warning" role="status">La cotización aprobada está protegida contra edición. Puedes duplicarla para preparar una nueva versión comercial.</div>{% elif request.query_params.get('error') == 'codigo' %}<div class="alert error" role="alert">El código debe tener solo números, por ejemplo 0001. Déjalo vacío para asignar el siguiente consecutivo.</div>{% elif request.query_params.get('error') == 'validacion' %}<div class="alert error" role="alert">Revisa los campos: no se permiten valores negativos y los campos obligatorios deben tener información.</div>{% endif %}
+    {% block content %}{% endblock %}
+    <footer>COTIZAIRE · Gestión comercial y técnica · CONSTRUAIRE DEL CARIBE S.A.S.</footer>
+  </main>
+</div>
+{% block scripts %}{% endblock %}
+<script>
+(() => {
+  const pageSize = 10;
+  document.querySelectorAll('.table-wrap table:not(#itemsTable)').forEach(table => {
+    const tbody = table.tBodies[0];
+    if (!tbody) return;
+    const allRows = Array.from(tbody.rows).filter(row => !row.querySelector('.empty'));
+    if (allRows.length < 6) return;
+    const toolbar = document.createElement('div');
+    toolbar.className = 'table-tools';
+    toolbar.innerHTML = '<label class="table-search-label"><span>Buscar en la tabla</span><input type="search" class="table-search" placeholder="Buscar..." aria-label="Buscar en la tabla"></label><span class="table-count" aria-live="polite"></span><div class="table-pager"><button type="button" class="btn btn-secondary pager-prev">Anterior</button><span class="pager-page"></span><button type="button" class="btn btn-secondary pager-next">Siguiente</button></div>';
+    table.parentElement.insertBefore(toolbar, table);
+    const search = toolbar.querySelector('.table-search');
+    const count = toolbar.querySelector('.table-count');
+    const prev = toolbar.querySelector('.pager-prev');
+    const next = toolbar.querySelector('.pager-next');
+    const pageLabel = toolbar.querySelector('.pager-page');
+    let page = 0;
+    function update() {
+      const query = search.value.trim().toLocaleLowerCase('es-CO');
+      const filtered = allRows.filter(row => row.innerText.toLocaleLowerCase('es-CO').includes(query));
+      const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+      page = Math.min(page, pages - 1);
+      allRows.forEach(row => row.hidden = true);
+      filtered.slice(page * pageSize, (page + 1) * pageSize).forEach(row => row.hidden = false);
+      count.textContent = `${filtered.length} registro${filtered.length === 1 ? '' : 's'}`;
+      pageLabel.textContent = `${page + 1} / ${pages}`;
+      prev.disabled = page <= 0;
+      next.disabled = page >= pages - 1;
+    }
+    search.addEventListener('input', () => { page = 0; update(); });
+    prev.addEventListener('click', () => { page--; update(); });
+    next.addEventListener('click', () => { page++; update(); });
+    update();
+  });
+  document.querySelectorAll('form[action$="/estado"]').forEach(form => {
+    form.addEventListener('submit', event => {
+      const value = form.querySelector('select[name="status"]')?.value;
+      if (value === 'Aprobada' && !window.confirm('¿Confirmas que esta cotización fue aprobada por el cliente? La edición quedará bloqueada.')) event.preventDefault();
+    });
+  });
+  document.querySelectorAll('form.import-form').forEach(form => {
+    form.addEventListener('submit', event => {
+      const mode = form.querySelector('select[name="mode"]')?.value;
+      const message = mode === 'actualizar'
+        ? 'Se importarán los datos y se actualizarán registros coincidentes. ¿Deseas continuar?'
+        : 'Se importarán los datos y se omitirán duplicados. ¿Deseas continuar?';
+      if (!window.confirm(message)) event.preventDefault();
+    });
+  });
+})();
+</script>
+<script>
+/* Cotizaire.exe: "Abrir PDF" se abre con el lector de PDF de Windows. En el navegador no cambia nada. */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href$="/pdf"]');
+  if (!a || !(window.pywebview && window.pywebview.api && window.pywebview.api.abrir_pdf)) return;
+  var m = (a.getAttribute('href') || '').match(/\/cotizaciones\/(\d+)\/pdf$/);
+  if (!m) return;
+  e.preventDefault();
+  window.pywebview.api.abrir_pdf(m[1]);
+});
+</script>
+</body></html>

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Panel principal · Cotizaire{% endblock %}
+{% block heading %}Panel principal{% endblock %}
+{% block content %}
+<section class="welcome"><div class="welcome-copy"><div class="welcome-kicker">Centro de operaciones</div><h2>Todo listo para cotizar mejor.</h2><p>Gestiona clientes, equipos y servicios desde un espacio de trabajo claro y conectado.</p></div><a class="btn btn-light" href="/cotizaciones/nueva">＋ Crear cotización</a></section>
+<div class="metrics">
+  <div class="metric"><div class="metric-top"><span>Clientes registrados</span><span class="metric-icon">♙</span></div><strong>{{ metrics.clients }}</strong><small>Directorio comercial</small></div>
+  <div class="metric"><div class="metric-top"><span>Productos activos</span><span class="metric-icon">▣</span></div><strong>{{ metrics.products }}</strong><small>Productos del catálogo</small></div>
+  <div class="metric"><div class="metric-top"><span>Servicios activos</span><span class="metric-icon">⌘</span></div><strong>{{ metrics.services }}</strong><small>Servicios y tarifas disponibles</small></div>
+  <div class="metric"><div class="metric-top"><span>Cotizaciones emitidas</span><span class="metric-icon">▤</span></div><strong>{{ metrics.quotes }}</strong><small>Historial de propuestas</small></div>
+</div>
+<div class="section-head"><div><h2>Actividad comercial</h2><p>Últimas propuestas creadas en el sistema</p></div><a class="text-link" href="/cotizaciones">Ver todas las cotizaciones →</a></div>
+<div class="panel table-wrap"><table><thead><tr><th>Número</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th class="right">Total</th><th></th></tr></thead><tbody>
+{% for q in quotes %}<tr><td><a class="table-link" href="/cotizaciones/{{ q.id }}">{{ q.number }}</a></td><td>{{ q.client_name }}</td><td>{{ q.quote_date }}</td><td><span class="badge {% if q.status=='Aprobada' %}success{% elif q.status=='Rechazada' or q.status=='Vencida' %}danger{% endif %}">{{ q.status }}</span></td><td class="right">{{ "${:,.0f}".format(q.total).replace(",", ".") }}</td><td><a class="text-link" href="/cotizaciones/{{ q.id }}">Consultar</a></td></tr>{% else %}<tr><td colspan="6" class="empty">Aún no hay cotizaciones. Crea la primera propuesta para iniciar tu historial comercial.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="section-head"><div><h2>Accesos directos</h2><p>Continúa con una tarea frecuente</p></div></div>
+<div class="quick-grid"><a class="quick-card" href="/clientes"><span>♙</span><strong>Registrar cliente</strong><small>Organiza contactos y datos comerciales.</small></a><a class="quick-card" href="/inventario"><span>▣</span><strong>Agregar producto</strong><small>Registra equipos, referencias y existencias.</small></a><a class="quick-card" href="/servicios"><span>⌘</span><strong>Configurar servicios</strong><small>Define actividades y tarifas base.</small></a></div>
+{% endblock %}
