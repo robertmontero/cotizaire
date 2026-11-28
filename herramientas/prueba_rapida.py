@@ -25,4 +25,14 @@ with TestClient(app) as client:
                                           "warranty_terms": "", "exclusions": "", "pdf_options_json": "{}"},
                     follow_redirects=False)
     assert r.status_code == 303, r.status_code
+    ejemplos = Path(__file__).resolve().parent.parent / "data" / "data_testing"
+    for archivo, tipo in (("1_Servicios_ejemplo.xlsx", "servicios"), ("2_Productos_ejemplo.xlsx", "productos"),
+                          ("3_Clientes_ejemplo.xlsx", "clientes")):
+        with open(ejemplos / archivo, "rb") as fh:
+            r = client.post(f"/datos/{tipo}/importar", files={"file": (archivo, fh.read())},
+                            data={"mode": "actualizar"}, follow_redirects=False)
+        assert r.status_code == 303 and "importado=" in r.headers["location"], (archivo, r.headers.get("location"))
+        print(archivo, "->", r.headers["location"])
+    for tipo in ("productos", "servicios", "clientes"):
+        assert client.get(f"/datos/{tipo}/plantilla").status_code == 200
 print("Prueba rápida OK:", number)

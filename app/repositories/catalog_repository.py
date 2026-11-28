@@ -104,6 +104,25 @@ def export_records(kind):
         ).fetchall()
         return [dict(zip(schema["columns"], tuple(row))) for row in rows]
 
+def parse_amount(raw):
+    """Acepta 1350000, 1350000.5, 1.350.000, $ 1.350.000, 1.350.000,50 y 1,350,000."""
+    text = str(raw or "").replace("$", "").replace("COP", "").replace(" ", "").replace("\u00a0", "").strip()
+    if not text:
+        return 0.0
+    if "," in text and "." in text:
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+    elif text.count(".") > 1 or (text.count(".") == 1 and len(text.split(".")[1]) == 3 and len(text.split(".")[0]) <= 3 and text.split(".")[0].isdigit() and len(text) > 4):
+        text = text.replace(".", "")
+    elif text.count(",") > 1 or (text.count(",") == 1 and len(text.split(",")[1]) == 3):
+        text = text.replace(",", "")
+    else:
+        text = text.replace(",", ".")
+    return float(text)
+
+
 def import_records(kind, records, mode="actualizar"):
     schema = SCHEMAS[kind]
     inserted = updated = skipped = 0
@@ -150,7 +169,7 @@ def import_records(kind, records, mode="actualizar"):
                     for key in ("cost","price","stock","min_stock"):
                         raw = d.get(key, "")
                         try:
-                            nums[key] = float(raw.replace(",", ".") if raw else 0)
+                            nums[key] = parse_amount(raw)
                         except ValueError:
                             raise ValueError(f"'{key}' no es numérico.")
                         if nums[key] < 0:
@@ -169,7 +188,7 @@ def import_records(kind, records, mode="actualizar"):
                         inserted += 1
                 else:
                     try:
-                        price = float((d.get("price") or "0").replace(",", "."))
+                        price = parse_amount(d.get("price"))
                     except ValueError:
                         raise ValueError("'price' no es numérico.")
                     if price < 0:
