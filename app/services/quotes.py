@@ -3,7 +3,7 @@ import json
 from app.repositories import quote_repository as repo
 from app.services.settings_service import normalize_options
 
-TAX_MODES = {"iva", "aiu"}
+TAX_MODES = {"iva", "aiu", "exento"}   # 2.6: exento = sin IVA en ningún concepto
 
 
 def _r(value):
@@ -28,7 +28,7 @@ def prepare_items(items, default_tax, tax_mode="iva"):
             raise ValueError("Las cantidades deben ser enteros mayores a cero y los precios no pueden ser negativos.")
         disc = float(item.get("discount", 0))
         # En modo AIU el IVA no se liquida por línea sino sobre la utilidad (Decreto 1625 de 2016, art. 1.3.1.7.9).
-        rate = 0.0 if tax_mode == "aiu" else float(item.get("tax_rate", default_tax))
+        rate = 0.0 if tax_mode in ("aiu", "exento") else float(item.get("tax_rate", default_tax))
         base, tax, total = calculate_item(qty, price, disc, rate)
         prepared.append({**item, "quantity": qty, "unit_price": price, "discount": disc,
                          "tax_rate": rate, "line_subtotal": base, "line_tax": tax, "line_total": total})
@@ -64,6 +64,8 @@ def calculate_totals(items, discount_pct, tax_rate, tax_mode="iva", aiu=None):
 
 def tax_breakdown(quote, items):
     """IVA agrupado por tarifa para mostrarlo separado del valor neto (Ley 1480, arts. 23 y 26)."""
+    if quote.get("tax_mode") == "exento":
+        return [{"label": "Exento de IVA", "base": _r(float(quote.get("subtotal") or 0) - float(quote.get("discount") or 0)), "tax": 0.0}]
     if quote.get("tax_mode") == "aiu":
         return [{"label": f"IVA {quote['tax_rate']:g}% sobre utilidad", "base": quote.get("aiu_profit", 0),
                  "tax": quote.get("tax_amount", 0)}]

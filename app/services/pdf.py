@@ -293,7 +293,10 @@ def generate_quote_pdf(quote_id):
                                           ("Utilidad", "aiu_profit_pct", "aiu_profit")):
             totals.append([_paragraph(f"{label} ({quantity_text(quote.get(pct_key))}%)", styles["SmallGray"]),
                            _paragraph(money(quote.get(value_key)), styles["Amount"])])
-    totals.append([_paragraph("IVA", styles["SmallGray"]), _paragraph(money(quote.get("tax_amount") or 0), styles["Amount"])])
+    if quote.get("tax_mode") == "exento":
+        totals.append([_paragraph("IVA (exento)", styles["SmallGray"]), _paragraph(money(0), styles["Amount"])])
+    else:
+        totals.append([_paragraph("IVA", styles["SmallGray"]), _paragraph(money(quote.get("tax_amount") or 0), styles["Amount"])])
     if not opts["show_breakdown"]:
         totals = []
     total_label = "TOTAL" if opts["show_breakdown"] or not float(quote.get("tax_amount") or 0) else "TOTAL (IVA incluido)"

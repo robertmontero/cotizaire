@@ -15,7 +15,8 @@ def preferences_page(request: Request):
         "request": request, "active": "settings", "saved": request.query_params.get("guardado") == "1",
         "texts": settings_service.text_defaults(), "options": settings_service.pdf_defaults(),
         "groups": settings_service.PDF_OPTION_GROUPS,
-        "quick_fields": settings_service.QUICK_FIELDS, "quick_lists": settings_service.get_quick_lists()})
+        "quick_fields": settings_service.QUICK_FIELDS, "quick_lists": settings_service.get_quick_lists(),
+        "tax_presets": settings_service.get_tax_presets()})
 
 
 @router.post("/preferencias")
@@ -23,7 +24,9 @@ def save_preferences(valid_days: int = Form(30), payment_terms: str = Form(""), 
                      warranty_terms: str = Form(""), exclusions: str = Form(""),
                      show_warranty: str = Form(""), show_exclusions: str = Form(""),
                      pdf_options_json: str = Form(""), quick_lists_json: str = Form(""),
-                     data_note: str = Form(""), consent_text: str = Form("")):
+                     data_note: str = Form(""), consent_text: str = Form(""), tax_presets_json: str = Form("")):
+    if tax_presets_json:
+        settings_service.save_tax_presets(tax_presets_json)
     if quick_lists_json:
         settings_service.save_quick_lists(quick_lists_json)
     settings_service.save_text_defaults({
@@ -43,3 +46,15 @@ def add_quick_item(field: str, text: str = Form("")):
     except KeyError:
         return JSONResponse({"ok": False}, status_code=404)
     return JSONResponse({"ok": True, "items": items})
+
+
+@router.post("/tarifas")
+def add_tax_preset(name: str = Form(""), rate: str = Form("0")):
+    """Agrega o actualiza una tarifa rápida desde la cotización."""
+    try:
+        value = float(rate.replace(",", ".") or 0)
+    except ValueError:
+        return JSONResponse({"ok": False}, status_code=400)
+    if not name.strip():
+        return JSONResponse({"ok": False}, status_code=400)
+    return JSONResponse({"ok": True, "items": settings_service.add_tax_preset(name.strip(), value)})

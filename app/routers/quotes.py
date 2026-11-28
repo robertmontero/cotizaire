@@ -80,6 +80,7 @@ def editor_context(request, quote=None, items=None, mode="new"):
         "pdf_option_groups":settings_service.PDF_OPTION_GROUPS,
         "units_by_type":{"Producto": settings_service.get_units("producto"), "Servicio": settings_service.get_units("servicio")},
         "quick_lists":settings_service.get_quick_lists(),
+        "tax_presets":settings_service.get_tax_presets(),
     })
 
 @router.get("/cotizaciones", response_class=HTMLResponse)

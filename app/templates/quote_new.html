@@ -39,9 +39,15 @@
 
 <div class="step-wrap"><span class="step-n step-n-out">4</span>{{ pdf_options_panel(pdf_option_groups, pdf_options, remember=True) }}</div>
 
-<details class="panel form-panel advanced"{% if tax_mode=='aiu' %} open{% endif %}><summary><h3><span class="step-n">5</span>Impuestos: IVA o AIU <small class="muted">(opcional)</small></h3></summary>
-<p class="form-help">Lo normal es <strong>IVA por concepto</strong>. Usa <strong>AIU</strong> solo en contratos de obra sobre el inmueble y confírmalo con el contador.</p><div class="form-grid">
-<label>Forma de liquidar<select name="tax_mode" id="taxMode"><option value="iva" {% if tax_mode=='iva' %}selected{% endif %}>IVA por concepto</option><option value="aiu" {% if tax_mode=='aiu' %}selected{% endif %}>AIU (contrato de construcción)</option></select></label>
+<details class="panel form-panel advanced"{% if tax_mode in ('aiu','exento') %} open{% endif %}><summary><h3><span class="step-n">5</span>Impuestos: IVA, AIU o exento <small class="muted">(opcional)</small></h3></summary>
+<p class="form-help">Lo normal es <strong>IVA por concepto</strong>. <strong>Exento</strong> deja todos los conceptos sin IVA. Usa <strong>AIU</strong> solo en contratos de obra sobre el inmueble. Confírmalo con el contador.</p><div class="form-grid">
+<label>Forma de liquidar<select name="tax_mode" id="taxMode"><option value="iva" {% if tax_mode=='iva' %}selected{% endif %}>IVA por concepto</option><option value="exento" {% if tax_mode=='exento' %}selected{% endif %}>Exento de IVA (todos los conceptos sin IVA)</option><option value="aiu" {% if tax_mode=='aiu' %}selected{% endif %}>AIU (contrato de construcción)</option></select></label>
+<div class="span-2 tax-presets" data-tax-presets>
+  <span class="optional-title">Tarifas rápidas de IVA</span>
+  <div class="quick-list"><select aria-label="Tarifa rápida" data-tax-select>{% for t in tax_presets %}<option value="{{ t.rate }}">{{ t.name }} · {{ '%g'|format(t.rate) }}%</option>{% endfor %}</select><button type="button" class="btn btn-secondary" data-tax-apply>Aplicar a todos los conceptos</button><span class="quick-msg muted" role="status" data-tax-msg></span></div>
+  <div class="quick-list tax-new"><input type="text" maxlength="60" placeholder="Nueva tarifa, ej. IVA 8%" aria-label="Nombre de la nueva tarifa" data-tax-name><input type="number" min="0" max="100" step="0.01" placeholder="%" aria-label="Porcentaje" data-tax-rate><button type="button" class="btn btn-secondary" data-tax-save>+ Agregar a la lista</button><a href="/preferencias#tarifas" class="muted">Editar la lista</a></div>
+  <datalist id="tax-rate-list">{% for t in tax_presets %}<option value="{{ '%g'|format(t.rate) }}" label="{{ t.name }}">{% endfor %}</datalist>
+</div>
 <label class="aiu-field">Administración (%)<input type="number" name="aiu_admin_pct" min="0" max="100" step="0.01" value="{{ quote.get('aiu_admin_pct') or 0 }}"></label>
 <label class="aiu-field">Imprevistos (%)<input type="number" name="aiu_contingency_pct" min="0" max="100" step="0.01" value="{{ quote.get('aiu_contingency_pct') or 0 }}"></label>
 <label class="aiu-field">Utilidad (%)<input type="number" name="aiu_profit_pct" min="0" max="100" step="0.01" value="{{ quote.get('aiu_profit_pct') or 0 }}"></label>
@@ -68,6 +74,8 @@ const money = n => '$' + Math.round(n || 0).toLocaleString('es-CO');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const defaultTax = () => Number(document.querySelector('[name=tax_rate]').value) || 0;
 const isAiu = () => taxMode.value === 'aiu';
+const isExento = () => taxMode.value === 'exento';
+const noLineTax = () => isAiu() || isExento();
 
 function catalogRows(){
   const type = itemType.value;
@@ -106,7 +114,7 @@ function unitOptions(x){
   const extra = list.includes(x.unit) ? '' : `<option selected>${esc(x.unit)}</option>`;
   return extra + list.map(u => `<option ${u === x.unit ? 'selected' : ''}>${u}</option>`).join('');
 }
-function lineTotal(x){ return x.quantity * x.unit_price * (1 + (isAiu() ? 0 : x.tax_rate) / 100); }
+function lineTotal(x){ return x.quantity * x.unit_price * (1 + (noLineTax() ? 0 : x.tax_rate) / 100); }
 
 function renderRows(){
   tbody.innerHTML = '';
@@ -123,7 +131,7 @@ function renderRows(){
       <td><select class="cell-input unit" aria-label="Unidad">${unitOptions(x)}</select></td>
       <td><input class="cell-input qty" type="number" min="1" step="1" inputmode="numeric" value="${Number(x.quantity)}" aria-label="Cantidad"></td>
       <td><input class="cell-input price" type="number" min="0" step="1" value="${Number(x.unit_price)}" aria-label="Precio unitario"></td>
-      <td><input class="cell-input tax" type="number" min="0" max="100" step="0.01" value="${Number(x.tax_rate)}" aria-label="IVA porcentaje" ${isAiu()?'disabled':''}></td>
+      <td><input class="cell-input tax" type="number" min="0" max="100" step="0.01" value="${Number(x.tax_rate)}" aria-label="IVA porcentaje" list="tax-rate-list" ${noLineTax()?'disabled':''}></td>
       <td class="line-total">${money(lineTotal(x))}</td>
       <td><button type="button" class="remove-btn" aria-label="Quitar concepto" title="Quitar concepto">✕</button></td>`;
     tr.querySelector('.desc-input').value = x.description;
@@ -160,7 +168,7 @@ tbody.addEventListener('click', e => {
 
 function updateTotals(){
   const base = items.reduce((s, x) => s + x.quantity * x.unit_price, 0);
-  const tax = items.reduce((s, x) => s + x.quantity * x.unit_price * x.tax_rate / 100, 0);
+  const tax = isExento() ? 0 : items.reduce((s, x) => s + x.quantity * x.unit_price * x.tax_rate / 100, 0);
   const discount = Math.min(100, Math.max(0, Number(document.querySelector('[name=discount_pct]').value) || 0)) / 100;
   const net = base * (1 - discount);
   const pct = n => Math.min(100, Math.max(0, Number(document.querySelector(`[name=${n}]`).value) || 0)) / 100;
@@ -212,6 +220,35 @@ document.querySelectorAll('[data-quick]').forEach(box => {
     }).catch(() => say('No se pudo guardar.'));
   });
 });
+
+// Tarifas rápidas de IVA
+(function () {
+  const box = document.querySelector('[data-tax-presets]'); if (!box) return;
+  const sel = box.querySelector('[data-tax-select]'), msg = box.querySelector('[data-tax-msg]');
+  const say = t => { msg.textContent = t; setTimeout(() => { if (msg.textContent === t) msg.textContent = ''; }, 3500); };
+  box.querySelector('[data-tax-apply]').addEventListener('click', () => {
+    const rate = Number(sel.value) || 0;
+    if (isAiu()) { say('En AIU el IVA se calcula sobre la utilidad.'); return; }
+    if (isExento() && rate > 0) { taxMode.value = 'iva'; syncTaxMode(); }
+    document.querySelector('[name=tax_rate]').value = rate;
+    items.forEach(x => x.tax_rate = rate); renderRows();
+    say(`Aplicado: ${sel.options[sel.selectedIndex].text}.`);
+  });
+  box.querySelector('[data-tax-save]').addEventListener('click', () => {
+    const name = box.querySelector('[data-tax-name]').value.trim(), rate = box.querySelector('[data-tax-rate]').value;
+    if (!name || rate === '') { say('Escribe el nombre y el porcentaje.'); return; }
+    const body = new FormData(); body.append('name', name); body.append('rate', rate);
+    fetch('/tarifas', {method: 'POST', body}).then(r => r.json()).then(d => {
+      if (!d.ok) { say('No se pudo guardar.'); return; }
+      sel.innerHTML = d.items.map(t => `<option value="${t.rate}">${esc(t.name)} · ${t.rate}%</option>`).join('');
+      sel.value = String(d.items.find(t => t.name === name)?.rate ?? '');
+      [...sel.options].forEach(o => { if (o.text.startsWith(name + ' ·')) o.selected = true; });
+      document.getElementById('tax-rate-list').innerHTML = d.items.map(t => `<option value="${t.rate}" label="${esc(t.name)}">`).join('');
+      box.querySelector('[data-tax-name]').value = ''; box.querySelector('[data-tax-rate]').value = '';
+      say('Tarifa agregada a la lista.');
+    }).catch(() => say('No se pudo guardar.'));
+  });
+})();
 
 document.getElementById('quoteForm').addEventListener('submit', e => {
   if (!items.length) { e.preventDefault(); showError('Agrega al menos un producto o servicio antes de guardar.'); document.getElementById('itemsTable').scrollIntoView({behavior:'smooth', block:'center'}); return; }

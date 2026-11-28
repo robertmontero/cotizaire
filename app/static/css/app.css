@@ -434,3 +434,10 @@ th{font-size:13.5px!important;letter-spacing:.02em}
 .qlist-row textarea{min-height:46px}
 .download-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .import-actions{display:flex;flex-wrap:wrap;gap:10px}.import-actions .btn{font-size:15px!important;min-height:44px;padding:9px 16px}
+/* 2.6 — tarifas rápidas de IVA */
+.tax-presets{display:flex;flex-direction:column;gap:6px;border-top:1px solid #E3E9EE;padding-top:12px}
+.tax-new input[type=text]{flex:1 1 220px;min-width:0}
+.tax-new input[type=number]{width:96px;flex:none}
+.tax-new a{font-size:14px;align-self:center}
+.tax-rows{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;max-width:620px}
+.tax-row{display:grid;grid-template-columns:minmax(0,1fr) 100px auto auto;gap:10px;align-items:center}

@@ -62,6 +62,12 @@ with TestClient(app) as client:
     for f in ("1_Servicios_ejemplo.xlsx", "2_Productos_ejemplo.xlsx", "3_Clientes_ejemplo.xlsx"):
         assert client.get(f"/static/ejemplos/{f}").status_code == 200, f
     assert client.get("/preferencias").status_code == 200
+    # 2.6: exento de IVA y tarifas rápidas
+    q3, _ = quotes.create_quote(cid, "2026-11-28", 30, 0, 19, items, {}, "exento")
+    assert quotes.get_quote(q3)[0]["tax_amount"] == 0
+    assert Path(generate_quote_pdf(q3)).stat().st_size > 5000
+    r = client.post("/tarifas", data={"name": "IVA 8%", "rate": "8"})
+    assert r.status_code == 200 and any(t["rate"] == 8 for t in r.json()["items"])
     for tipo in ("productos", "servicios", "clientes"):
         assert client.get(f"/datos/{tipo}/plantilla").status_code == 200
 print("Prueba rápida OK:", number)

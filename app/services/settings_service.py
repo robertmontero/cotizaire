@@ -287,3 +287,50 @@ def add_quick_item(field, text):
         lists[field].append(t)
         save_quick_lists(lists)
     return lists[field]
+
+
+# 2.6: tarifas rápidas de impuesto (nombre + porcentaje), editables en Preferencias
+TAX_PRESET_DEFAULTS = [
+    {"name": "IVA general", "rate": 19.0},
+    {"name": "IVA reducido", "rate": 5.0},
+    {"name": "Exento", "rate": 0.0},
+    {"name": "Excluido", "rate": 0.0},
+]
+
+
+def _clean_presets(items):
+    out, seen = [], set()
+    for it in items or []:
+        if not isinstance(it, dict):
+            continue
+        name = " ".join(str(it.get("name") or "").split())[:60]
+        try:
+            rate = round(min(100.0, max(0.0, float(str(it.get("rate", 0)).replace(",", ".") or 0))), 2)
+        except ValueError:
+            continue
+        if name and name.lower() not in seen:
+            seen.add(name.lower()); out.append({"name": name, "rate": rate})
+    return out[:20]
+
+
+def get_tax_presets():
+    stored = _get_json("tax_presets", None)
+    items = _clean_presets(stored) if isinstance(stored, list) else []
+    return items or [dict(x) for x in TAX_PRESET_DEFAULTS]
+
+
+def save_tax_presets(data):
+    if isinstance(data, str):
+        try:
+            data = json.loads(data) if data.strip() else []
+        except ValueError:
+            data = []
+    items = _clean_presets(data if isinstance(data, list) else [])
+    _set_json("tax_presets", items)
+    return items or [dict(x) for x in TAX_PRESET_DEFAULTS]
+
+
+def add_tax_preset(name, rate):
+    items = get_tax_presets()
+    items = [x for x in items if x["name"].lower() != str(name).strip().lower()] + [{"name": name, "rate": rate}]
+    return save_tax_presets(items)

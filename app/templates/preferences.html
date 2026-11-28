@@ -25,6 +25,12 @@
 </div>
 <input type="hidden" name="quick_lists_json" data-qlist-json>
 </div>
+<div class="panel form-panel" id="tarifas"><h3>Tarifas rápidas de IVA</h3>
+<p class="form-help">Aparecen en la cotización (paso 5, Impuestos) para aplicarlas a todos los conceptos con un clic. Por ejemplo: IVA general 19 %, IVA reducido 5 %, Exento 0 %.</p>
+<div data-tax-rows class="tax-rows">{% for t in tax_presets %}<div class="tax-row"><input type="text" maxlength="60" value="{{ t.name }}" aria-label="Nombre de la tarifa"><input type="number" min="0" max="100" step="0.01" value="{{ '%g'|format(t.rate) }}" aria-label="Porcentaje"><span class="muted">%</span><button type="button" class="btn btn-secondary" data-tax-remove>Quitar</button></div>{% endfor %}</div>
+<button type="button" class="btn btn-secondary" data-tax-add>+ Agregar tarifa</button>
+<input type="hidden" name="tax_presets_json" data-tax-json>
+</div>
 <div class="panel form-panel" id="tratamiento"><h3>Tratamiento de datos personales</h3>
 <p class="form-help">Textos de la Ley 1581 de 2012. Revisa con tu asesor que digan lo que hace la empresa con los datos.</p>
 <div class="form-grid">
@@ -46,7 +52,17 @@
       rows.appendChild(div); div.querySelector('textarea').focus();
     }
   });
+  var tax = document.querySelector('[data-tax-rows]');
+  document.querySelector('[data-tax-add]').addEventListener('click', function () {
+    var div = document.createElement('div'); div.className = 'tax-row';
+    div.innerHTML = '<input type="text" maxlength="60" placeholder="Ej. IVA 8%" aria-label="Nombre de la tarifa"><input type="number" min="0" max="100" step="0.01" value="0" aria-label="Porcentaje"><span class="muted">%</span><button type="button" class="btn btn-secondary" data-tax-remove>Quitar</button>';
+    tax.appendChild(div); div.querySelector('input').focus();
+  });
+  tax.addEventListener('click', function (e) { if (e.target.matches('[data-tax-remove]')) e.target.closest('.tax-row').remove(); });
   ed.closest('form').addEventListener('submit', function () {
+    document.querySelector('[data-tax-json]').value = JSON.stringify(Array.prototype.map.call(tax.querySelectorAll('.tax-row'), function (r) {
+      var i = r.querySelectorAll('input'); return {name: i[0].value, rate: i[1].value};
+    }));
     var data = {};
     ed.querySelectorAll('[data-qlist]').forEach(function (g) {
       data[g.dataset.qlist] = Array.prototype.map.call(g.querySelectorAll('textarea'), function (t) { return t.value; });
