@@ -37,6 +37,16 @@ with TestClient(app) as client:
                             data={"mode": "actualizar"}, follow_redirects=False)
         assert r.status_code == 303 and "importado=" in r.headers["location"], (archivo, r.headers.get("location"))
         print(archivo, "->", r.headers["location"])
+    serv = catalog_service.services()[0]
+    assert client.get(f"/servicios/{serv['id']}/editar").status_code == 200
+    r = client.post(f"/servicios/{serv['id']}/editar", data={"code": serv["code"], "name": "Servicio editado",
+                    "description": "", "unit": "visita", "price": "123456"}, follow_redirects=False)
+    assert r.status_code == 303 and "editado=" in r.headers["location"], r.headers.get("location")
+    assert catalog_service.get_service(serv["id"])["price"] == 123456
+    prod = catalog_service.products()[0]
+    assert client.get(f"/inventario/{prod['id']}/editar").status_code == 200
+    r = client.post(f"/inventario/{prod['id']}/quitar", follow_redirects=False)
+    assert r.status_code == 303 and catalog_service.get_product(prod["id"]) is None
     for tipo in ("productos", "servicios", "clientes"):
         assert client.get(f"/datos/{tipo}/plantilla").status_code == 200
 print("Prueba rápida OK:", number)

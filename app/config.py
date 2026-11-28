@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     )
 
     app_name: str = "Cotizaire"
-    app_version: str = "2.2.0"
+    app_version: str = "2.3.0"
     host: str = "127.0.0.1"
     port: int = 8765
     company_name: str = "CONSTRUAIRE DEL CARIBE S.A.S."

@@ -111,7 +111,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8765
 
 El botón **Eliminar cotización** solicita confirmación antes de borrar la cotización, sus conceptos y el PDF generado. La eliminación es permanente; exporta o respalda la información antes de limpiar datos comerciales.
 
-Para crear el ZIP limpio del código (genera `dist/Cotizaire_v2_2_0.zip`):
+Para crear el ZIP limpio del código (genera `dist/Cotizaire_v2_3_0.zip`):
 ```powershell
 python build_release.py
 ```

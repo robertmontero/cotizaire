@@ -96,6 +96,43 @@ def create_service(data):
             (data["code"],data["name"],data.get("description",""),data.get("unit","servicio"),data.get("price",0)))
         return cur.lastrowid
 
+def get_product(product_id):
+    with connection() as con:
+        row = con.execute("SELECT * FROM products WHERE id=? AND active=1", (int(product_id),)).fetchone()
+        return dict(row) if row else None
+
+def update_product(product_id, data):
+    with connection() as con:
+        con.execute("""UPDATE products SET code=?,name=?,brand=?,model=?,reference=?,capacity=?,unit=?,
+            cost=?,price=?,stock=?,min_stock=? WHERE id=?""",
+            (data["code"], data["name"], data.get("brand",""), data.get("model",""), data.get("reference",""),
+             data.get("capacity",""), data.get("unit","unidad"), data.get("cost",0), data.get("price",0),
+             data.get("stock",0), data.get("min_stock",0), int(product_id)))
+
+def get_service(service_id):
+    with connection() as con:
+        row = con.execute("SELECT * FROM services WHERE id=? AND active=1", (int(service_id),)).fetchone()
+        return dict(row) if row else None
+
+def update_service(service_id, data):
+    with connection() as con:
+        con.execute("UPDATE services SET code=?,name=?,description=?,unit=?,price=? WHERE id=?",
+            (data["code"], data["name"], data.get("description",""), data.get("unit","servicio"),
+             data.get("price",0), int(service_id)))
+
+def deactivate(table, row_id):
+    """Quita del catálogo sin borrar: las cotizaciones ya hechas conservan su información."""
+    assert table in ("products", "services")
+    with connection() as con:
+        con.execute(f"UPDATE {table} SET active=0 WHERE id=?", (int(row_id),))
+
+def code_in_use(con, code, table, row_id):
+    """¿Otro producto o servicio (distinto de este) ya usa el código?"""
+    same = con.execute(f"SELECT id FROM {table} WHERE code=? AND id<>?", (code, int(row_id))).fetchone()
+    if same:
+        return table
+    return code_owner(con, code, table)
+
 def export_records(kind):
     schema = SCHEMAS[kind]
     with connection() as con:
@@ -179,7 +216,7 @@ def import_records(kind, records, mode="actualizar"):
                             nums["cost"],nums["price"],nums["stock"],nums["min_stock"])
                     found = con.execute("SELECT id FROM products WHERE code=?", (d["code"],)).fetchone()
                     if found and mode == "actualizar":
-                        con.execute("""UPDATE products SET name=?,category=?,brand=?,model=?,reference=?,capacity=?,unit=?,cost=?,price=?,stock=?,min_stock=? WHERE id=?""", (*vals[1:], found["id"]))
+                        con.execute("""UPDATE products SET name=?,category=?,brand=?,model=?,reference=?,capacity=?,unit=?,cost=?,price=?,stock=?,min_stock=?,active=1 WHERE id=?""", (*vals[1:], found["id"]))
                         updated += 1
                     elif found:
                         skipped += 1
@@ -196,7 +233,7 @@ def import_records(kind, records, mode="actualizar"):
                     vals = (d["code"],d["name"],d.get("description",""),d.get("unit") or "servicio",price)
                     found = con.execute("SELECT id FROM services WHERE code=?", (d["code"],)).fetchone()
                     if found and mode == "actualizar":
-                        con.execute("UPDATE services SET name=?,description=?,unit=?,price=? WHERE id=?", (*vals[1:], found["id"]))
+                        con.execute("UPDATE services SET name=?,description=?,unit=?,price=?,active=1 WHERE id=?", (*vals[1:], found["id"]))
                         updated += 1
                     elif found:
                         skipped += 1

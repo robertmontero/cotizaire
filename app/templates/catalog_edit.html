@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set is_product = kind == "producto" %}
+{% set base_url = "/inventario" if is_product else "/servicios" %}
+{% block title %}Editar {{ kind }} · Cotizaire{% endblock %}{% block heading %}Editar {{ kind }}{% endblock %}
+{% block content %}
+<div class="section-head"><div><h2>Editar {{ kind }} {{ row.code }}</h2><p>Los cambios se usan en las cotizaciones nuevas. Las cotizaciones ya hechas conservan lo que tenían.</p></div><a class="btn btn-secondary" href="{{ base_url }}#fila-{{ row.id }}">Volver sin guardar</a></div>
+<div class="panel form-panel edit-panel"><form method="post" action="{{ base_url }}/{{ row.id }}/editar" class="form-grid">
+<label>Código<input name="code" inputmode="numeric" pattern="[0-9]{1,6}" value="{{ row.code }}" aria-describedby="code-help"><small id="code-help" class="muted">4 dígitos. Cámbialo solo si es necesario.</small></label>
+<label>Nombre del {{ kind }} *<input required name="name" maxlength="180" value="{{ row.name }}"></label>
+{% if is_product %}
+<label>Marca<input name="brand" maxlength="100" value="{{ row.brand or '' }}"></label>
+<label>Modelo<input name="model" maxlength="100" value="{{ row.model or '' }}"></label>
+<label>Referencia<input name="reference" maxlength="100" value="{{ row.reference or '' }}"></label>
+<label>Capacidad / especificación<input name="capacity" maxlength="80" value="{{ row.capacity or '' }}" placeholder="Ej. 24.000 BTU/h"></label>
+<label>Unidad<input name="unit" list="unidades-producto" maxlength="30" value="{{ row.unit }}"></label>
+<label>Costo unitario (COP)<input type="number" name="cost" min="0" step="1" value="{{ '%.2f'|format(row.cost|float) }}"></label>
+<label>Precio de venta (COP)<input type="number" name="price" min="0" step="1" value="{{ '%.2f'|format(row.price|float) }}"></label>
+<label>Existencias<input type="number" name="stock" min="0" step="0.01" value="{{ '%.2f'|format(row.stock|float) }}"></label>
+<label>Stock mínimo<input type="number" name="min_stock" min="0" step="0.01" value="{{ '%.2f'|format(row.min_stock|float) }}"></label>
+{% else %}
+<label>Unidad de cobro<input name="unit" list="unidades-servicio" maxlength="30" value="{{ row.unit }}"></label>
+<label>Tarifa base (COP)<input type="number" name="price" min="0" step="1" value="{{ '%.2f'|format(row.price|float) }}"></label>
+<label class="span-2">Descripción<textarea name="description" rows="4" maxlength="1000">{{ row.description or '' }}</textarea></label>
+{% endif %}
+<div class="form-actions span-2"><button class="btn btn-large" type="submit">Guardar cambios</button><a class="btn btn-secondary" href="{{ base_url }}#fila-{{ row.id }}">Cancelar</a></div>
+</form></div>
+<div class="panel form-panel danger-zone"><h3>Quitar del catálogo</h3><p class="form-help">El {{ kind }} deja de aparecer en el catálogo y al cotizar. Las cotizaciones ya hechas no cambian.</p>
+<form method="post" action="{{ base_url }}/{{ row.id }}/quitar" onsubmit="return confirm('¿Quitar {{ row.code }} · {{ row.name|replace("'", "")|e }} del catálogo? Las cotizaciones ya hechas no cambian.')"><button class="btn btn-danger" type="submit">Quitar del catálogo</button></form></div>
+{% include "_unidades.html" %}
+{% endblock %}

@@ -1,4 +1,4 @@
-COTIZAIRE 2.2 - Construaire del Caribe S.A.S.
+COTIZAIRE 2.3 - Construaire del Caribe S.A.S.
 
 INSTALAR
 1. Copie Cotizaire.exe a cualquier carpeta del equipo (por ejemplo, Escritorio o
