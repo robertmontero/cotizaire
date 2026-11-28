@@ -171,9 +171,9 @@ def _migrate_rules_v24(con):
     for row in con.execute("SELECT id, client_type FROM clients").fetchall():
         con.execute("UPDATE clients SET client_type=? WHERE id=?", (rules.client_type(row[1]), row[0]))
     for row in con.execute("SELECT id, unit FROM products").fetchall():
-        con.execute("UPDATE products SET unit=? WHERE id=?", (rules.product_unit(row[1]), row[0]))
+        con.execute("UPDATE products SET unit=? WHERE id=?", (rules.product_unit(row[1], rules.DEFAULT_PRODUCT_UNITS), row[0]))
     for row in con.execute("SELECT id, unit FROM services").fetchall():
-        con.execute("UPDATE services SET unit=? WHERE id=?", (rules.service_unit(row[1]), row[0]))
+        con.execute("UPDATE services SET unit=? WHERE id=?", (rules.service_unit(row[1], rules.DEFAULT_SERVICE_UNITS), row[0]))
     # La tabla de la cotización ya no muestra la columna Tipo por defecto.
     stored = con.execute("SELECT value FROM app_settings WHERE key='pdf_defaults'").fetchone()
     if stored:

@@ -97,6 +97,19 @@ def create_service(data):
             (data["code"],data["name"],data.get("description",""),data.get("unit","servicio"),data.get("price",0)))
         return cur.lastrowid
 
+def get_client(client_id):
+    with connection() as con:
+        row = con.execute("SELECT * FROM clients WHERE id=?", (int(client_id),)).fetchone()
+        return dict(row) if row else None
+
+def update_client(client_id, data):
+    with connection() as con:
+        con.execute("""UPDATE clients SET name=?,document=?,email=?,phone=?,address=?,client_type=?,
+            data_consent=?,consent_date=?,consent_channel=? WHERE id=?""",
+            (data["name"], data.get("document",""), data.get("email",""), data.get("phone",""), data.get("address",""),
+             rules.client_type(data.get("client_type")), 1 if data.get("data_consent") else 0,
+             data.get("consent_date",""), data.get("consent_channel",""), int(client_id)))
+
 def get_product(product_id):
     with connection() as con:
         row = con.execute("SELECT * FROM products WHERE id=? AND active=1", (int(product_id),)).fetchone()

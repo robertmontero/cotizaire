@@ -12,13 +12,13 @@
 <label>Modelo<input name="model" maxlength="100" value="{{ row.model or '' }}"></label>
 <label>Referencia<input name="reference" maxlength="100" value="{{ row.reference or '' }}"></label>
 <label>Capacidad / especificación<input name="capacity" maxlength="80" value="{{ row.capacity or '' }}" placeholder="Ej. 24.000 BTU/h"></label>
-<label>Unidad{{ unit_select("producto", row.unit) }}</label>
+<label>Unidad{{ unit_select(units, row.unit) }}</label>
 <label>Costo unitario (COP)<input type="number" name="cost" min="0" step="1" value="{{ '%.2f'|format(row.cost|float) }}"></label>
 <label>Precio de venta (COP)<input type="number" name="price" min="0" step="1" value="{{ '%.2f'|format(row.price|float) }}"></label>
 <label>Existencias<input type="number" name="stock" min="0" step="0.01" value="{{ '%.2f'|format(row.stock|float) }}"></label>
 <label>Stock mínimo<input type="number" name="min_stock" min="0" step="0.01" value="{{ '%.2f'|format(row.min_stock|float) }}"></label>
 {% else %}
-<label>Unidad de cobro{{ unit_select("servicio", row.unit) }}</label>
+<label>Unidad de cobro{{ unit_select(units, row.unit) }}</label>
 <label>Tarifa base (COP)<input type="number" name="price" min="0" step="1" value="{{ '%.2f'|format(row.price|float) }}"></label>
 <label class="span-2">Descripción<textarea name="description" rows="4" maxlength="1000">{{ row.description or '' }}</textarea></label>
 {% endif %}

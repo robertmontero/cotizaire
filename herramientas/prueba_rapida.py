@@ -47,6 +47,21 @@ with TestClient(app) as client:
     assert client.get(f"/inventario/{prod['id']}/editar").status_code == 200
     r = client.post(f"/inventario/{prod['id']}/quitar", follow_redirects=False)
     assert r.status_code == 303 and catalog_service.get_product(prod["id"]) is None
+    # 2.5: unidades, listas rápidas, clientes, tratamiento de datos y ejemplos descargables
+    import json as _json
+    from app.services import settings_service as ss
+    rows = [{"old": u, "new": u} for u in ss.get_units("servicio")] + [{"old": "", "new": "semana"}]
+    r = client.post("/unidades/servicio", data={"units_json": _json.dumps(rows)}, follow_redirects=False)
+    assert r.status_code == 303 and "unidades_ok" in r.headers["location"], r.headers.get("location")
+    assert "semana" in ss.get_units("servicio")
+    r = client.post("/listas/payment_terms", data={"text": "Contado"})
+    assert r.status_code == 200 and "Contado" in r.json()["items"]
+    assert client.get(f"/clientes/{cid}/editar").status_code == 200
+    r = client.post(f"/clientes/{cid}/editar", data={"name": "Cliente editado", "client_type": "Jurídica"}, follow_redirects=False)
+    assert r.status_code == 303 and catalog_service.get_client(cid)["client_type"] == "Jurídica"
+    for f in ("1_Servicios_ejemplo.xlsx", "2_Productos_ejemplo.xlsx", "3_Clientes_ejemplo.xlsx"):
+        assert client.get(f"/static/ejemplos/{f}").status_code == 200, f
+    assert client.get("/preferencias").status_code == 200
     for tipo in ("productos", "servicios", "clientes"):
         assert client.get(f"/datos/{tipo}/plantilla").status_code == 200
 print("Prueba rápida OK:", number)

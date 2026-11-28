@@ -1,5 +1,37 @@
-{# Unidades permitidas (2.4). Si un registro antiguo tiene otra, se muestra para no perderla. #}
-{% macro unit_select(kind, current="") %}
-{% set units = ["unidad","metro","rollo","kg","litros"] if kind == "producto" else ["tiempo","día","hora"] %}
+{# Unidades de medida: lista desplegable y panel para administrarlas (2.5) #}
+{% macro unit_select(units, current="") %}
 <select name="unit">{% for u in units %}<option value="{{ u }}" {% if current == u %}selected{% endif %}>{{ u }}</option>{% endfor %}{% if current and current not in units %}<option value="{{ current }}" selected>{{ current }} (anterior)</option>{% endif %}</select>
+{% endmacro %}
+
+{% macro units_panel(kind, units, usage, message="", error="") %}
+<details class="panel form-panel units-panel" {% if message or error %}open{% endif %} id="unidades">
+  <summary><h3>Unidades de medida <small class="muted">({{ units|join(", ") }})</small></h3></summary>
+  {% if message %}<div class="alert success" role="status">{{ message }}</div>{% endif %}
+  {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+  <p class="form-help">Agrega las unidades que usas o cámbiales el nombre. Si renombras una, se actualiza en todo el catálogo. La primera de la lista es la que se usa por defecto.</p>
+  <form method="post" action="/unidades/{{ kind }}" data-units-form>
+    <div class="unit-rows" data-unit-rows>
+      {% for u in units %}
+      <div class="unit-row"><input type="text" maxlength="30" value="{{ u }}" data-old="{{ u }}" aria-label="Unidad {{ u }}"><span class="muted unit-usage">{% if usage.get(u) %}{{ usage.get(u) }} en uso{% else %}sin uso{% endif %}</span><button type="button" class="btn btn-secondary unit-remove" data-unit-remove {% if usage.get(u) %}disabled title="La usan registros del catálogo"{% endif %}>Quitar</button></div>
+      {% endfor %}
+    </div>
+    <div class="unit-actions"><button type="button" class="btn btn-secondary" data-unit-add>+ Agregar unidad</button><button type="submit" class="btn">Guardar unidades</button></div>
+    <input type="hidden" name="units_json" data-units-json>
+  </form>
+</details>
+<script>
+(function () {
+  var form = document.currentScript.previousElementSibling.querySelector('[data-units-form]');
+  var rows = form.querySelector('[data-unit-rows]');
+  form.querySelector('[data-unit-add]').addEventListener('click', function () {
+    var div = document.createElement('div'); div.className = 'unit-row';
+    div.innerHTML = '<input type="text" maxlength="30" data-old="" placeholder="Nueva unidad, por ejemplo galón" aria-label="Nueva unidad"><span class="muted unit-usage">nueva</span><button type="button" class="btn btn-secondary unit-remove" data-unit-remove>Quitar</button>';
+    rows.appendChild(div); div.querySelector('input').focus();
+  });
+  rows.addEventListener('click', function (e) { if (e.target.matches('[data-unit-remove]')) e.target.closest('.unit-row').remove(); });
+  form.addEventListener('submit', function () {
+    form.querySelector('[data-units-json]').value = JSON.stringify(Array.prototype.map.call(rows.querySelectorAll('input'), function (i) { return {old: i.dataset.old, new: i.value}; }));
+  });
+})();
+</script>
 {% endmacro %}

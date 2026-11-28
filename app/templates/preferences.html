@@ -13,7 +13,46 @@
   <div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Garantía</span><label class="switch"><input type="checkbox" name="show_warranty" value="1" {% if texts.show_warranty %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea name="warranty_terms" rows="4" aria-label="Texto de la garantía">{{ texts.warranty_terms }}</textarea></div>
   <div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Observaciones</span><label class="switch"><input type="checkbox" name="show_exclusions" value="1" {% if texts.show_exclusions %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea name="exclusions" rows="4" aria-label="Texto de observaciones">{{ texts.exclusions }}</textarea></div>
 </div></div>
+<div class="panel form-panel" id="listas"><h3>Listas rápidas</h3>
+<p class="form-help">Textos que eliges con un clic al hacer una cotización ("Agregar" los suma al texto; "Reemplazar" lo cambia). Escribe uno por casilla. También puedes guardar textos nuevos desde la cotización con "Guardar en la lista".</p>
+<div class="qlist-editor" data-qlist-editor>
+{% for key, label in quick_fields %}
+  <div class="qlist-group" data-qlist="{{ key }}"><h4>{{ label }}</h4>
+    <div data-qlist-rows>{% for t in quick_lists[key] %}<div class="qlist-row"><textarea rows="2" aria-label="{{ label }}">{{ t }}</textarea><button type="button" class="btn btn-secondary" data-qlist-remove>Quitar</button></div>{% endfor %}</div>
+    <button type="button" class="btn btn-secondary" data-qlist-add>+ Agregar opción</button>
+  </div>
+{% endfor %}
+</div>
+<input type="hidden" name="quick_lists_json" data-qlist-json>
+</div>
+<div class="panel form-panel" id="tratamiento"><h3>Tratamiento de datos personales</h3>
+<p class="form-help">Textos de la Ley 1581 de 2012. Revisa con tu asesor que digan lo que hace la empresa con los datos.</p>
+<div class="form-grid">
+  <label class="span-2">Nota al final del PDF de la cotización<textarea name="data_note" rows="3">{{ texts.data_note }}</textarea><small class="muted">Se muestra si está marcada "Nota de tratamiento de datos personales" en ¿Qué aparece en el PDF?</small></label>
+  <label class="span-2">Texto de la autorización al registrar o editar un cliente<textarea name="consent_text" rows="4">{{ texts.consent_text }}</textarea></label>
+</div></div>
 {{ pdf_options_panel(groups, options) }}
 <div class="form-actions sticky-actions"><button class="btn btn-lg" type="submit">Guardar preferencias</button><a class="btn btn-secondary btn-lg" href="/cotizaciones/nueva">Ir a nueva cotización</a></div>
 </form>
+<script>
+(function () {
+  var ed = document.querySelector('[data-qlist-editor]');
+  ed.addEventListener('click', function (e) {
+    if (e.target.matches('[data-qlist-remove]')) e.target.closest('.qlist-row').remove();
+    if (e.target.matches('[data-qlist-add]')) {
+      var rows = e.target.closest('[data-qlist]').querySelector('[data-qlist-rows]');
+      var div = document.createElement('div'); div.className = 'qlist-row';
+      div.innerHTML = '<textarea rows="2" aria-label="Nueva opción"></textarea><button type="button" class="btn btn-secondary" data-qlist-remove>Quitar</button>';
+      rows.appendChild(div); div.querySelector('textarea').focus();
+    }
+  });
+  ed.closest('form').addEventListener('submit', function () {
+    var data = {};
+    ed.querySelectorAll('[data-qlist]').forEach(function (g) {
+      data[g.dataset.qlist] = Array.prototype.map.call(g.querySelectorAll('textarea'), function (t) { return t.value; });
+    });
+    document.querySelector('[data-qlist-json]').value = JSON.stringify(data);
+  });
+})();
+</script>
 {% endblock %}

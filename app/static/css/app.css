@@ -413,3 +413,24 @@ th{font-size:13.5px!important;letter-spacing:.02em}
 .danger-zone h3{font-size:17px}
 .form-grid label small.muted{font-size:13.5px;font-weight:500}
 .items-table select.unit{width:98px;padding:8px 4px!important}.items-table .qty{width:62px}
+/* 2.5 — unidades, listas rápidas, clientes */
+.units-panel>summary{list-style:none;cursor:pointer}
+.units-panel>summary::-webkit-details-marker{display:none}
+.units-panel>summary h3::after{content:"▸ administrar";margin-left:auto;font-size:14px;color:#1F5E8C;font-weight:600}
+.units-panel[open]>summary h3::after{content:"▾ ocultar"}
+.units-panel>summary h3 small{font-weight:500;font-size:15px}
+.unit-rows{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;max-width:640px}
+.unit-row{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center}
+.unit-usage{font-size:14px}
+.unit-actions{display:flex;gap:12px;flex-wrap:wrap}
+.quick-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.quick-list select{flex:1 1 280px;min-width:0}
+.quick-list .btn{min-height:42px;padding:8px 14px;font-size:15px}
+.quick-msg{font-size:14px}
+.qlist-editor{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.qlist-group{border:1px solid #D9E2E8;border-radius:12px;padding:14px 16px;background:#F8FAFC}
+.qlist-group h4{margin:0 0 10px;font-size:16px;color:#0B1D30}
+.qlist-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.qlist-row textarea{min-height:46px}
+.download-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.import-actions{display:flex;flex-wrap:wrap;gap:10px}.import-actions .btn{font-size:15px!important;min-height:44px;padding:9px 16px}

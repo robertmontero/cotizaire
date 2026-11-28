@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_pdf_options.html" import pdf_options_panel %}
+{% macro quick(field) %}<div class="quick-list" data-quick="{{ field }}"><select aria-label="Lista rápida"><option value="">Lista rápida: elegir un texto…</option>{% for t in quick_lists[field] %}<option value="{{ t }}">{{ t|truncate(90) }}</option>{% endfor %}</select><button type="button" class="btn btn-secondary" data-quick-add>Agregar</button><button type="button" class="btn btn-secondary" data-quick-replace>Reemplazar</button><button type="button" class="btn btn-secondary" data-quick-save title="Guarda el texto escrito para usarlo en otras cotizaciones">Guardar en la lista</button><span class="quick-msg muted" role="status"></span></div>{% endmacro %}
 {% block title %}Nueva cotización · Software Cotizaciones{% endblock %}{% block heading %}{% if mode=="edit" %}Editar cotización{% elif mode=="duplicate" %}Duplicar cotización{% else %}Nueva cotización{% endif %}{% endblock %}
 {% block content %}
 <div class="section-head"><div><h2>{% if mode=="edit" %}Editar cotización{% elif mode=="duplicate" %}Duplicar cotización{% else %}Nueva cotización{% endif %}</h2><p>Llena los pasos en orden. Todo se puede cambiar antes de guardar.</p></div><a class="btn btn-secondary" href="/cotizaciones">Cancelar</a></div>
@@ -29,11 +30,11 @@
 </div>
 
 <div class="panel form-panel step"><h3><span class="step-n">3</span>Condiciones y textos</h3><p class="form-help">Vienen de <a href="/preferencias">Preferencias</a>. Cámbialos aquí solo para esta cotización.</p><div class="form-grid">
-<label class="span-2">Forma de pago<textarea name="payment_terms" rows="2" placeholder="Ej. 50% anticipo, saldo contra entrega">{{ quote.get('payment_terms','') }}</textarea></label>
-<label class="span-2">Tiempo de entrega o ejecución<textarea name="delivery_time" rows="2" placeholder="Ej. 3 días hábiles después del anticipo">{{ quote.get('delivery_time','') }}</textarea></label>
-<label class="span-2">Alcance técnico <small class="muted">(aparece dentro de Observaciones)</small><textarea name="notes" rows="2" placeholder="Equipos, metros de tubería incluidos, aislamiento, soportes…">{{ quote.get('notes','') }}</textarea></label>
-<div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Garantía</span><label class="switch"><input type="checkbox" name="show_warranty" value="1" data-toggle-target="warrantyText" {% if quote.get('show_warranty', 1) %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea id="warrantyText" name="warranty_terms" rows="3" aria-label="Texto de la garantía">{{ quote.get('warranty_terms','') }}</textarea></div>
-<div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Observaciones <small>(al lado de los totales)</small></span><label class="switch"><input type="checkbox" name="show_exclusions" value="1" data-toggle-target="exclusionsText" {% if quote.get('show_exclusions', 1) %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea id="exclusionsText" name="exclusions" rows="3" aria-label="Texto de observaciones">{{ quote.get('exclusions','') }}</textarea></div>
+<label class="span-2">Forma de pago<textarea name="payment_terms" rows="2" placeholder="Ej. 50% anticipo, saldo contra entrega">{{ quote.get('payment_terms','') }}</textarea>{{ quick('payment_terms') }}</label>
+<label class="span-2">Tiempo de entrega o ejecución<textarea name="delivery_time" rows="2" placeholder="Ej. 3 días hábiles después del anticipo">{{ quote.get('delivery_time','') }}</textarea>{{ quick('delivery_time') }}</label>
+<label class="span-2">Alcance técnico <small class="muted">(aparece dentro de Observaciones)</small><textarea name="notes" rows="2" placeholder="Equipos, metros de tubería incluidos, aislamiento, soportes…">{{ quote.get('notes','') }}</textarea>{{ quick('notes') }}</label>
+<div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Garantía</span><label class="switch"><input type="checkbox" name="show_warranty" value="1" data-toggle-target="warrantyText" {% if quote.get('show_warranty', 1) %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea id="warrantyText" name="warranty_terms" rows="3" aria-label="Texto de la garantía">{{ quote.get('warranty_terms','') }}</textarea>{{ quick('warranty_terms') }}</div>
+<div class="span-2 optional-block"><div class="optional-head"><span class="optional-title">Observaciones <small>(al lado de los totales)</small></span><label class="switch"><input type="checkbox" name="show_exclusions" value="1" data-toggle-target="exclusionsText" {% if quote.get('show_exclusions', 1) %}checked{% endif %}><span>Incluir en el PDF</span></label></div><textarea id="exclusionsText" name="exclusions" rows="3" aria-label="Texto de observaciones">{{ quote.get('exclusions','') }}</textarea>{{ quick('exclusions') }}</div>
 </div></div>
 
 <div class="step-wrap"><span class="step-n step-n-out">4</span>{{ pdf_options_panel(pdf_option_groups, pdf_options, remember=True) }}</div>
@@ -59,7 +60,7 @@ const search = document.getElementById('catalogSearch');
 const tbody = document.querySelector('#itemsTable tbody');
 const taxMode = document.getElementById('taxMode');
 const errorBox = document.getElementById('itemsError');
-const UNITS = {Producto: ['unidad','metro','rollo','kg','litros'], Servicio: ['tiempo','día','hora']};
+const UNITS = {{ units_by_type|tojson }};
 const fixUnit = (type, unit) => (UNITS[type] || UNITS.Producto).includes(unit) ? unit : null;
 let items = {{ initial_items|tojson }};
 items.forEach(x => { x.quantity = Math.max(1, Math.round(Number(x.quantity) || 1)); });
@@ -183,6 +184,34 @@ function syncTaxMode(){ document.querySelectorAll('.aiu-field').forEach(el => el
 taxMode.addEventListener('change', syncTaxMode);
 document.querySelectorAll('[name^=aiu_]').forEach(el => el.addEventListener('input', updateTotals));
 syncTaxMode();
+
+// Listas rápidas: elegir textos guardados y sumarlos al campo
+document.querySelectorAll('[data-quick]').forEach(box => {
+  const field = box.dataset.quick;
+  const area = document.querySelector(`textarea[name="${field}"]`);
+  const sel = box.querySelector('select'), msg = box.querySelector('.quick-msg');
+  const say = t => { msg.textContent = t; setTimeout(() => { if (msg.textContent === t) msg.textContent = ''; }, 3500); };
+  const pick = () => { if (!sel.value) { say('Elige primero un texto de la lista.'); sel.focus(); return null; } return sel.value; };
+  box.querySelector('[data-quick-add]').addEventListener('click', () => {
+    const t = pick(); if (t === null) return;
+    const cur = area.value.trim();
+    if (cur.split('\n').map(x => x.trim()).includes(t.trim())) { say('Ese texto ya está.'); return; }
+    area.value = cur ? cur + '\n' + t : t; sel.value = ''; say('Agregado.');
+  });
+  box.querySelector('[data-quick-replace]').addEventListener('click', () => {
+    const t = pick(); if (t === null) return; area.value = t; sel.value = ''; say('Reemplazado.');
+  });
+  box.querySelector('[data-quick-save]').addEventListener('click', () => {
+    const text = area.value.trim();
+    if (!text) { say('Escribe el texto primero.'); area.focus(); return; }
+    const body = new FormData(); body.append('text', text);
+    fetch('/listas/' + field, {method: 'POST', body}).then(r => r.json()).then(d => {
+      if (!d.ok) { say('No se pudo guardar.'); return; }
+      sel.innerHTML = '<option value="">Lista rápida: elegir un texto…</option>' + d.items.map(x => `<option value="${esc(x)}">${esc(x.length > 90 ? x.slice(0, 87) + '…' : x)}</option>`).join('');
+      say('Guardado en la lista.');
+    }).catch(() => say('No se pudo guardar.'));
+  });
+});
 
 document.getElementById('quoteForm').addEventListener('submit', e => {
   if (!items.length) { e.preventDefault(); showError('Agrega al menos un producto o servicio antes de guardar.'); document.getElementById('itemsTable').scrollIntoView({behavior:'smooth', block:'center'}); return; }

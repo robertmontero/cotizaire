@@ -97,3 +97,12 @@ def remove_product(product_id):
 
 def remove_service(service_id):
     repo.deactivate("services", service_id)
+
+
+def get_client(client_id):
+    return repo.get_client(client_id)
+
+
+def update_client(client_id, data):
+    validated = ClientInput.model_validate(data).model_dump()
+    repo.update_client(client_id, validated)

@@ -1,0 +1,9 @@
+{% macro client_fields(c, consent_text) %}
+<label>Nombre o razón social *<input required name="name" maxlength="180" value="{{ c.name or '' }}" placeholder="Ej. Hotel Costa Azul"></label>
+<label>Tipo de persona<select name="client_type"><option value="Natural" {% if c.client_type != 'Jurídica' %}selected{% endif %}>Natural (cédula)</option><option value="Jurídica" {% if c.client_type == 'Jurídica' %}selected{% endif %}>Jurídica (empresa, NIT)</option></select></label>
+<label>Cédula o NIT<input name="document" maxlength="40" value="{{ c.document or '' }}" placeholder="Ej. 900123456-7"></label><label>Teléfono<input name="phone" maxlength="60" value="{{ c.phone or '' }}"></label>
+<label>Correo electrónico<input type="email" name="email" maxlength="180" value="{{ c.email or '' }}"></label><label>Dirección<input name="address" maxlength="240" value="{{ c.address or '' }}"></label>
+<label class="consent-box span-2"><input type="checkbox" name="data_consent" value="1" {% if c.data_consent %}checked{% endif %}><span>{{ consent_text }}</span></label>
+<label>Medio de la autorización{% set ch = c.consent_channel or 'WhatsApp' %}<select name="consent_channel">{% for o in ['WhatsApp','Formulario firmado','Correo electrónico','Llamada telefónica (grabada)','Presencial con constancia'] %}<option {% if ch == o %}selected{% endif %}>{{ o }}</option>{% endfor %}{% if ch not in ['WhatsApp','Formulario firmado','Correo electrónico','Llamada telefónica (grabada)','Presencial con constancia'] %}<option selected>{{ ch }}</option>{% endif %}</select></label>
+<label>Fecha de la autorización<input type="date" name="consent_date" value="{{ c.consent_date or '' }}"><small class="muted">Si la dejas vacía y marcas la autorización, se usa la fecha de hoy.</small></label>
+{% endmacro %}

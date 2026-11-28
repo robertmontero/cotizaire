@@ -52,6 +52,14 @@ TEXT_DEFAULTS = {
     "delivery_time": ("Tiempo de entrega o ejecución", lambda: config.DEFAULT_DELIVERY_TIME),
     "warranty_terms": ("Garantía", lambda: config.DEFAULT_WARRANTY),
     "exclusions": ("Observaciones", lambda: config.DEFAULT_EXCLUSIONS),
+    # 2.5: textos de tratamiento de datos (Ley 1581 de 2012), editables en Preferencias
+    "data_note": ("Nota de tratamiento de datos en el PDF", lambda: (
+        "Sus datos se usan solo para gestionar esta cotización y el servicio, conforme a la Ley 1581 de 2012. "
+        f"Consultas o supresión: {config.COMPANY_EMAIL}.")),
+    "consent_text": ("Texto de autorización al registrar un cliente", lambda: (
+        f"El cliente autorizó a {config.COMPANY_NAME} a tratar sus datos para elaborar cotizaciones, prestar el servicio, "
+        "facturar y hacer seguimiento posventa, conforme a la Ley 1581 de 2012. Puede conocer, actualizar, rectificar "
+        f"o suprimir sus datos escribiendo a {config.COMPANY_EMAIL}.")),
 }
 FLAG_DEFAULTS = {"show_warranty": True, "show_exclusions": True, "valid_days": 30}
 
@@ -138,3 +146,144 @@ def save_text_defaults(values):
         if key in values:
             v = values[key]
             _set(f"flag_{key}", str(max(1, min(365, int(v)))) if key == "valid_days" else ("1" if v else "0"))
+
+
+# ---------------------------------------------------------------------------
+# 2.5: unidades editables, listas rápidas y textos de tratamiento de datos
+# ---------------------------------------------------------------------------
+def _get_json(key, default):
+    raw = _get(key)
+    if raw is None:
+        return default
+    try:
+        return json.loads(raw)
+    except ValueError:
+        return default
+
+
+def _set_json(key, value):
+    _set(key, json.dumps(value, ensure_ascii=False))
+
+
+def get_units(kind):
+    from app import catalog_rules as rules
+    default = rules.DEFAULT_PRODUCT_UNITS if kind == "producto" else rules.DEFAULT_SERVICE_UNITS
+    units = _get_json(f"units_{kind}", None)
+    return [str(u) for u in units] if isinstance(units, list) and units else list(default)
+
+
+class UnitInUseError(Exception):
+    pass
+
+
+def save_units(kind, rows):
+    """rows: [{"old": nombre anterior o "", "new": nombre nuevo o ""}].
+    - old y new distintos: renombrar (también en el catálogo).
+    - old con new vacío: quitar (solo si ningún producto/servicio la usa).
+    - old vacío: agregar."""
+    table = "products" if kind == "producto" else "services"
+    current = get_units(kind)
+    result, renames, removed = [], {}, []
+    seen = set()
+    for row in rows or []:
+        old = str(row.get("old") or "").strip()[:30]
+        new = " ".join(str(row.get("new") or "").split())[:30]
+        if old and old not in current:
+            old = ""
+        if old and not new:
+            removed.append(old)
+            continue
+        if not new or new.lower() in seen:
+            continue
+        seen.add(new.lower())
+        result.append(new)
+        if old and old != new:
+            renames[old] = new
+    for old in current:  # filas que desaparecieron del formulario cuentan como quitadas
+        if old not in renames and old not in result and old not in removed:
+            removed.append(old)
+    if not result:
+        raise UnitInUseError("Debe quedar al menos una unidad.")
+    with connection() as con:
+        in_use = []
+        for unit in removed:
+            n = con.execute(f"SELECT COUNT(*) FROM {table} WHERE unit=? AND active=1", (unit,)).fetchone()[0]
+            if n:
+                in_use.append(f"«{unit}» ({n})")
+        if in_use:
+            raise UnitInUseError("No se puede quitar " + ", ".join(in_use) +
+                                 ": la usan registros del catálogo. Cámbiales la unidad primero o renómbrala.")
+        for old, new in renames.items():
+            con.execute(f"UPDATE {table} SET unit=? WHERE unit=?", (new, old))
+        _ensure(con)
+        con.execute("INSERT INTO app_settings(key, value) VALUES(?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (f"units_{kind}", json.dumps(result, ensure_ascii=False)))
+    return result, renames
+
+
+def unit_usage(kind):
+    table = "products" if kind == "producto" else "services"
+    with connection() as con:
+        return {r[0]: r[1] for r in con.execute(f"SELECT unit, COUNT(*) FROM {table} WHERE active=1 GROUP BY unit").fetchall()}
+
+
+QUICK_FIELDS = [
+    ("payment_terms", "Forma de pago"),
+    ("delivery_time", "Tiempo de entrega o ejecución"),
+    ("notes", "Alcance técnico"),
+    ("warranty_terms", "Garantía"),
+    ("exclusions", "Observaciones"),
+]
+QUICK_DEFAULTS = {
+    "payment_terms": ["50% de anticipo para iniciar; saldo contra entrega a satisfacción.",
+                      "100% contra entrega.", "Crédito a 30 días con orden de compra.",
+                      "Transferencia o consignación a la cuenta de la empresa."],
+    "delivery_time": ["A convenir según disponibilidad de equipos y visita técnica.",
+                      "1 día hábil después del anticipo.", "3 a 5 días hábiles después del anticipo.",
+                      "Según disponibilidad del proveedor."],
+    "notes": ["Incluye hasta 3 metros de tubería de cobre, aislamiento y cableado.",
+              "Incluye soportes, drenaje y puesta en marcha.", "Incluye lavado de filtros, serpentines y bandeja."],
+    "warranty_terms": [],
+    "exclusions": ["Obras civiles, regatas, resanes y pintura.",
+                   "Acometida o circuito eléctrico dedicado hasta el tablero.",
+                   "Andamios, elevadores o equipos especiales para trabajos en alturas.",
+                   "Permisos de administración o de propiedad horizontal."],
+}
+
+
+def get_quick_lists():
+    stored = _get_json("quick_lists", {})
+    out = {}
+    for key, _ in QUICK_FIELDS:
+        items = stored.get(key) if isinstance(stored, dict) and key in stored else QUICK_DEFAULTS.get(key, [])
+        out[key] = [str(x) for x in items if str(x).strip()][:40]
+    return out
+
+
+def save_quick_lists(data):
+    if isinstance(data, str):
+        try:
+            data = json.loads(data) if data.strip() else {}
+        except ValueError:
+            data = {}
+    clean = {}
+    for key, _ in QUICK_FIELDS:
+        seen, items = set(), []
+        for x in (data.get(key) or []) if isinstance(data, dict) else []:
+            t = str(x).strip()[:1000]
+            if t and t not in seen:
+                seen.add(t); items.append(t)
+        clean[key] = items[:40]
+    _set_json("quick_lists", clean)
+    return clean
+
+
+def add_quick_item(field, text):
+    lists = get_quick_lists()
+    if field not in lists:
+        raise KeyError(field)
+    t = str(text or "").strip()[:1000]
+    if t and t not in lists[field]:
+        lists[field].append(t)
+        save_quick_lists(lists)
+    return lists[field]

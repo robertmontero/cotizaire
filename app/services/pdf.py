@@ -374,10 +374,11 @@ def generate_quote_pdf(quote_id):
 
     # ---- Nota breve de tratamiento de datos (Ley 1581 de 2012) ----
     if opts["show_data_note"]:
-        story.append(full_width([_paragraph(
-            "<b>Tratamiento de datos:</b> sus datos se usan solo para gestionar esta cotización y el servicio, "
-            f"conforme a la Ley 1581 de 2012. Consultas o supresión: {escape(COMPANY_EMAIL)}.",
-            styles["Tiny"])]))
+        from app.services.settings_service import text_defaults
+        note = (text_defaults().get("data_note") or "").strip()
+        if note:
+            story.append(full_width([_paragraph(
+                "<b>Tratamiento de datos:</b> " + escape(note).replace("\n", "<br/>"), styles["Tiny"])]))
 
     def footer(canvas, document):
         canvas.saveState()

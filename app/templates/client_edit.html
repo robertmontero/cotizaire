@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_client_form.html" import client_fields %}
+{% block title %}Editar cliente · Software Cotizaciones{% endblock %}{% block heading %}Editar cliente{% endblock %}
+{% block content %}
+<div class="section-head"><div><h2>Editar cliente</h2><p>Los cambios aparecen en las cotizaciones nuevas y al volver a generar el PDF de las anteriores.</p></div><a class="btn btn-secondary" href="/clientes#fila-{{ c.id }}">Volver sin guardar</a></div>
+<div class="panel form-panel edit-panel"><form method="post" action="/clientes/{{ c.id }}/editar" class="form-grid">
+{{ client_fields(c, consent_text) }}
+<div class="form-actions span-2"><button class="btn btn-large" type="submit">Guardar cambios</button><a class="btn btn-secondary" href="/clientes#fila-{{ c.id }}">Cancelar</a></div>
+</form></div>
+{% endblock %}

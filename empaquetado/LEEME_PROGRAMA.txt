@@ -1,4 +1,4 @@
-SOFTWARE COTIZACIONES 2.4 - Construaire del Caribe S.A.S.
+SOFTWARE COTIZACIONES 2.5 - Construaire del Caribe S.A.S.
 
 INSTALAR
 1. Copie SoftwareCotizaciones.exe a cualquier carpeta del equipo (por ejemplo,
